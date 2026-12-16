@@ -143,8 +143,8 @@ export async function executeRealmCall(
           },
         },
       ],
-      gasFee: 200000,
-      gasWanted: 10000000,
+      gasFee: 300000,
+      gasWanted: 25000000,
       memo: `Groot ${func}`,
     });
     if (res.status === "success") {
@@ -162,7 +162,7 @@ export async function executeRealmCall(
 
 export function buildGnokeyCommand(func: string, args: string[], pkg = MAINNET_ROUTER_PATH): string {
   const argsStr = args.map((a) => `-args "${a}"`).join(" ");
-  return `gnokey maketx call -pkgpath ${pkg} -func ${func} ${argsStr} -gas-fee 200000ugnot -gas-wanted 10000000 -max-deposit 2000000ugnot -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <your-key>`.replace(/\s+/g, " ");
+  return `gnokey maketx call -pkgpath ${pkg} -func ${func} ${argsStr} -gas-fee 300000ugnot -gas-wanted 25000000 -max-deposit 2000000ugnot -broadcast -chainid gnoland-1 -remote https://rpc.gno.land:443 <your-key>`.replace(/\s+/g, " ");
 }
 
 export const REALM_PATHS = {
