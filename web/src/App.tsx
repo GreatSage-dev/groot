@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowUpRight, Plus, RotateCcw, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { BrandMark, BrakeArtifact } from "./components/BrandMark";
+import { ConsoleView } from "./components/ConsoleView";
 import {
   BROKEN_V2_DIFF,
   GITHUB_URL,
@@ -18,6 +19,30 @@ type ProofMode = "broken" | "valid" | "rollback";
 
 export default function App() {
   const prefersReduced = useReducedMotion();
+
+  const [view, setView] = useState<"landing" | "console">(
+    typeof window !== "undefined" && window.location.hash === "#/console" ? "console" : "landing"
+  );
+
+  useEffect(() => {
+    const onHash = () => {
+      setView(window.location.hash === "#/console" ? "console" : "landing");
+    };
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
+  const openConsole = () => {
+    window.location.hash = "#/console";
+    setView("console");
+    window.scrollTo(0, 0);
+  };
+
+  const openLanding = () => {
+    window.location.hash = "";
+    setView("landing");
+    window.scrollTo(0, 0);
+  };
 
   const [heroVer, setHeroVer] = useState<"v1" | "v2">("v1");
   const [proofMode, setProofMode] = useState<ProofMode>("broken");
@@ -69,6 +94,10 @@ export default function App() {
 
   const diffRows = proofMode === "broken" ? BROKEN_V2_DIFF : VALID_V2_DIFF;
 
+  if (view === "console") {
+    return <ConsoleView onBack={openLanding} />;
+  }
+
   return (
     <div>
       {/* Centered Floating Pill Navbar */}
@@ -84,7 +113,9 @@ export default function App() {
           </a>
           <div className="nav-group">
             <a className="nav-link" href="#how">How it works</a>
-            <a className="nav-link" href="#mainnet">Mainnet</a>
+            <button type="button" className="nav-link" style={{ color: "var(--accent-lime)" }} onClick={openConsole}>
+              Console
+            </button>
           </div>
         </nav>
       </header>
@@ -183,17 +214,12 @@ export default function App() {
         <div className="hero-vignette" />
 
         <div className="hero-cta-wrap">
-          <a
-            className="cta-grad-btn"
-            href={MAINNET_GNOWEB_URL}
-            target="_blank"
-            rel="noreferrer"
-          >
-            Open Live Mainnet App
+          <button type="button" className="cta-grad-btn" onClick={openConsole}>
+            Open Live Mainnet Console
             <span className="cta-plus">
               <Plus size={16} strokeWidth={1.75} />
             </span>
-          </a>
+          </button>
           <p className="hero-sub">
             Update smart contracts on Gno.land without breaking links or losing user data
           </p>
