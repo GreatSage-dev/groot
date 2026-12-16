@@ -1,4 +1,7 @@
 .cutover-key-backup.txt
 .gnohome/
+.reanimate/
+web/node_modules/
+web/dist/
 *.key
 *.bak
