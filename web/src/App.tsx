@@ -236,7 +236,7 @@ export default function App() {
         <div id="invariants" className="fanned-grid">
           <article className="fan-card photo fan-card-1">
             <img
-              src="/images/card-permanent-url.jpg"
+              src="./images/card-permanent-url.jpg"
               alt="Machined steel parallel rail with smoked optical prism splitting a lime alignment beam"
             />
             <div className="fan-card-body">
@@ -280,7 +280,7 @@ export default function App() {
 
           <article className="fan-card photo fan-card-3">
             <img
-              src="/images/card-atomic-rollback.jpg"
+              src="./images/card-atomic-rollback.jpg"
               alt="Brushed titanium mechanical interlocking escapement behind smoked glass with amber glow"
             />
             <div className="fan-card-body">
@@ -309,7 +309,7 @@ export default function App() {
           <div className="proof-stage-grid">
             <motion.div className="floating-cube" style={{ y: cubeY }}>
               <img
-                src="/images/artifact-verified-pass.jpg"
+                src="./images/artifact-verified-pass.jpg"
                 alt="Smoked glass and titanium cube with emerald lime core"
               />
             </motion.div>
