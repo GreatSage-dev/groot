@@ -6,6 +6,7 @@ import {
   BROKEN_V2_DIFF,
   GITHUB_URL,
   LiveMainnetState,
+  MAINNET_ADDR,
   MAINNET_DEPLOYMENTS,
   MAINNET_GNOWEB_URL,
   MAINNET_ROUTER_PATH,
@@ -18,10 +19,7 @@ type ProofMode = "broken" | "valid" | "rollback";
 export default function App() {
   const prefersReduced = useReducedMotion();
 
-  // Interactive Hero Permanent Route toggle
   const [heroVer, setHeroVer] = useState<"v1" | "v2">("v1");
-
-  // Interactive Section 3 Brake vs. Accelerator Proof state
   const [proofMode, setProofMode] = useState<ProofMode>("broken");
   const [activeRealm, setActiveRealm] = useState<string>("v1.0.0");
   const [auditCount, setAuditCount] = useState<number>(3);
@@ -35,18 +33,14 @@ export default function App() {
     setProofMode(mode);
     setAuditCount((c) => c + 1);
     if (mode === "broken") {
-      // Brake keeps traffic pinned safely on v1.0.0
       setActiveRealm("v1.0.0");
     } else if (mode === "valid") {
-      // Accelerator flips traffic atomically to v2.0.0-valid
       setActiveRealm("v2.0.0-valid");
     } else {
-      // 1-tx atomic rollback restores v1.0.0
       setActiveRealm("v1.0.0");
     }
   };
 
-  // Scroll-linked motion refs (reanimate motion-faithful)
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress: heroScroll } = useScroll({
     target: heroRef,
@@ -81,34 +75,28 @@ export default function App() {
       <header className="nav-wrap">
         <nav className="nav-pill" aria-label="Primary navigation">
           <div className="nav-group">
-            <a className="nav-link" href="#guarantees">Guarantees</a>
-            <a className="nav-link" href="#invariants">Invariants</a>
+            <a className="nav-link" href="#guarantees">Why Groot</a>
+            <a className="nav-link" href="#proof">Try it live</a>
           </div>
           <a className="nav-brand" href="#top" aria-label="Groot home">
             <BrandMark size={24} />
             <span className="nav-brand-text">Groot</span>
           </a>
           <div className="nav-group">
-            <a className="nav-link" href="#proof">Live proof</a>
+            <a className="nav-link" href="#how">How it works</a>
             <a className="nav-link" href="#mainnet">Mainnet</a>
           </div>
         </nav>
       </header>
 
-      {/* Section 1: Monumental Split-Depth Hero (Panel 1) */}
+      {/* Section 1: Monumental Split-Depth Hero */}
       <section id="top" ref={heroRef} className="hero">
         <div className="hero-stage">
-          <motion.h1
-            className="hero-word-left"
-            style={{ x: leftWordX }}
-          >
+          <motion.h1 className="hero-word-left" style={{ x: leftWordX }}>
             Upgrade<br />Realms
           </motion.h1>
 
-          <motion.div
-            className="device-shell"
-            style={{ rotate: deviceRotate, y: deviceY }}
-          >
+          <motion.div className="device-shell" style={{ rotate: deviceRotate, y: deviceY }}>
             <div className="device-screen">
               <div className="device-notch" />
               <div className="device-url-bar mono">
@@ -130,7 +118,7 @@ export default function App() {
                   className={heroVer === "v1" ? "active" : ""}
                   onClick={() => setHeroVer("v1")}
                 >
-                  v1.0.0 Blue
+                  v1.0.0 Live
                 </button>
                 <button
                   type="button"
@@ -139,7 +127,7 @@ export default function App() {
                   className={heroVer === "v2" ? "active" : ""}
                   onClick={() => setHeroVer("v2")}
                 >
-                  v2.0.0 Green
+                  v2.0.0 Upgraded
                 </button>
               </div>
 
@@ -148,10 +136,10 @@ export default function App() {
                   Community Treasury
                 </div>
                 <div className="mono" style={{ fontSize: 12, color: "#52565e", marginBottom: 10 }}>
-                  {heroVer === "v1" ? "Active realm: treasury_v1" : "Active realm: treasury_v2_valid"}
+                  {heroVer === "v1" ? "Serving: treasury_v1" : "Serving: treasury_v2_valid"}
                 </div>
                 <div className="device-row">
-                  <span style={{ color: "#52565e" }}>Total supply</span>
+                  <span style={{ color: "#52565e" }}>Total balance</span>
                   <span className="mono" style={{ fontWeight: 500 }}>10,000 GNOT</span>
                 </div>
                 <div className="device-row">
@@ -159,11 +147,11 @@ export default function App() {
                   <span className="mono" style={{ fontWeight: 500 }}>{heroVer === "v1" ? "42" : "45 (+3)"}</span>
                 </div>
                 <div className="device-row">
-                  <span style={{ color: "#52565e" }}>Protocol fee</span>
-                  <span className="mono" style={{ fontWeight: 500 }}>{heroVer === "v1" ? "25 bps" : "20 bps"}</span>
+                  <span style={{ color: "#52565e" }}>Fee</span>
+                  <span className="mono" style={{ fontWeight: 500 }}>{heroVer === "v1" ? "0.25%" : "0.20%"}</span>
                 </div>
                 <div className="device-row">
-                  <span style={{ color: "#52565e" }}>Routes</span>
+                  <span style={{ color: "#52565e" }}>Pages</span>
                   <span className="mono" style={{ fontSize: 12 }}>
                     {heroVer === "v1" ? "/balances, /about" : "/balances, /about, /stats"}
                   </span>
@@ -179,19 +167,15 @@ export default function App() {
                   padding: "4px 4px 0",
                 }}
               >
-                <span>Permanent gnoweb URL</span>
+                <span>Same permanent link</span>
                 <span className="mono" style={{ color: heroVer === "v2" ? "#047857" : "#111214" }}>
-                  {heroVer === "v2" ? "Flipped in 1 tx" : "Zero broken links"}
+                  {heroVer === "v2" ? "Switched in 1 tx" : "Zero broken links"}
                 </span>
               </div>
             </div>
           </motion.div>
 
-          <motion.div
-            className="hero-word-right"
-            style={{ x: rightWordX }}
-            aria-hidden="true"
-          >
+          <motion.div className="hero-word-right" style={{ x: rightWordX }} aria-hidden="true">
             Zero<br />Breakage
           </motion.div>
         </div>
@@ -205,88 +189,85 @@ export default function App() {
             target="_blank"
             rel="noreferrer"
           >
-            Open Live Mainnet Realm
+            Open Live Mainnet App
             <span className="cta-plus">
               <Plus size={16} strokeWidth={1.75} />
             </span>
           </a>
           <p className="hero-sub">
-            Blue/green canary router deployed on Gno.land mainnet (gnoland-1)
+            Update smart contracts on Gno.land without breaking links or losing user data
           </p>
         </div>
       </section>
 
-      {/* Section 2: Fanned 3-Card Guarantee Stack (Panel 2) */}
+      {/* Section 2: Fanned 3-Card Guarantee Stack */}
       <section id="guarantees" className="section-values">
-        <h2 className="section-heading">Immutable code, safe upgrades</h2>
+        <h2 className="section-heading">Why teams use Groot</h2>
         <p className="section-lead">
-          Every Gno realm is immutable by design. Groot keeps one permanent gnoweb address while enforcing deterministic state invariants before traffic ever flips.
+          Smart contracts on Gno.land cannot be edited after launch. Normally every bug fix means a brand-new URL. Groot keeps one permanent address and checks every update before it goes live.
         </p>
 
         <div id="invariants" className="fanned-grid">
-          {/* Card 1: Permanent URLs (Studio Rail Prism Image) */}
           <article className="fan-card photo fan-card-1">
             <img
               src="/images/card-permanent-url.jpg"
               alt="Machined steel parallel rail with smoked optical prism splitting a lime alignment beam"
             />
             <div className="fan-card-body">
-              <h3>Permanent URLs</h3>
+              <h3>One link that never changes</h3>
               <p>
-                One gnoweb route serves users forever across v1 through v5. No stranded bookmarks or fragmented liquidity.
+                Share one gnoweb address once. Ship v2, v3, or v5 behind it without breaking bookmarks or asking users to migrate.
               </p>
             </div>
           </article>
 
-          {/* Card 2: Center Dark Gradient-Border Invariants Card */}
           <article className="fan-card center-spec fan-card-2">
             <div>
               <h3>
-                <span style={{ color: "var(--accent-lime)" }}>Shadow invariants:</span>{" "}
-                Block broken upgrades on-chain
+                <span style={{ color: "var(--accent-lime)" }}>Automatic safety checks:</span>{" "}
+                Block broken updates on-chain
               </h3>
               <p style={{ marginTop: 10 }}>
-                Before flipping traffic, <span className="mono">p/cutover.Verify</span> checks the Green candidate against live Blue state and logs every violation permanently.
+                Before switching traffic, Groot compares your new version against your live one and stops anything that loses funds, drops users, or breaks a page.
               </p>
             </div>
 
-            <ul className="rule-list mono">
+            <ul className="rule-list">
               <li className="rule-item">
-                <span>total_supply</span>
-                <span style={{ color: "var(--accent-lime)" }}>EXACT_MATCH</span>
+                <span>Total balance stays exact</span>
+                <span className="mono" style={{ color: "var(--accent-lime)", fontSize: 12 }}>EXACT_MATCH</span>
               </li>
               <li className="rule-item">
-                <span>member_count</span>
-                <span style={{ color: "var(--accent-lime)" }}>NO_DECREASE</span>
+                <span>Member count never drops</span>
+                <span className="mono" style={{ color: "var(--accent-lime)", fontSize: 12 }}>NO_DECREASE</span>
               </li>
               <li className="rule-item">
-                <span>fee_bps</span>
-                <span style={{ color: "var(--accent-amber)" }}>MAX_VALUE &lt;= 100</span>
+                <span>Fee stays at or below 1%</span>
+                <span className="mono" style={{ color: "var(--accent-amber)", fontSize: 12 }}>MAX &lt;= 100</span>
               </li>
               <li className="rule-item">
-                <span>/balances</span>
-                <span style={{ color: "var(--accent-orange)" }}>REQUIRED_ROUTE</span>
+                <span>Balances page stays live</span>
+                <span className="mono" style={{ color: "var(--accent-orange)", fontSize: 12 }}>REQUIRED</span>
               </li>
             </ul>
           </article>
 
-          {/* Card 3: 1-Tx Atomic Rollback (Studio Escapement Image) */}
           <article className="fan-card photo fan-card-3">
             <img
               src="/images/card-atomic-rollback.jpg"
               alt="Brushed titanium mechanical interlocking escapement behind smoked glass with amber glow"
             />
             <div className="fan-card-body">
-              <h3>1-Tx Atomic Rollback</h3>
+              <h3>Instant 1-click undo</h3>
               <p>
-                Every promotion stores the last verified Blue pointer. Restore the prior realm in a single transaction if production behaves unexpectedly.
+                Every upgrade remembers your last working version. If anything looks wrong after launch, flip back in one transaction.
               </p>
             </div>
           </article>
         </div>
       </section>
 
-      {/* Section 3: Tilted Live Proof Stage + Vertical Light Streaks (Panel 3) */}
+      {/* Section 3: Interactive Live Proof Stage */}
       <section id="proof" ref={proofRef} className="section-proof">
         <div className="streak" style={{ left: "14%", top: "12%", height: 220 }} />
         <div className="streak" style={{ left: "22%", bottom: "16%", height: 140 }} />
@@ -294,9 +275,9 @@ export default function App() {
         <div className="streak" style={{ right: "12%", bottom: "18%", height: 160 }} />
 
         <div className="proof-wrap">
-          <h2 className="section-heading">Brake the leak, ship the fix</h2>
+          <h2 className="section-heading">Stop bad updates, ship good ones</h2>
           <p className="section-lead">
-            Test both halves of the mechanism right here. The broken Green realm leaks 500 GNOT and drops /balances; the valid Green realm passes all checks and flips in one transaction.
+            Try both sides right here. Click the broken update to watch Groot block a 500 GNOT leak, then click the fixed update to flip live in one step.
           </p>
 
           <div className="proof-stage-grid">
@@ -315,7 +296,7 @@ export default function App() {
               <div className="proof-top">
                 <div>
                   <div style={{ fontSize: 15, fontWeight: 500 }}>
-                    Interactive Invariant Gate
+                    Live Upgrade Simulator
                   </div>
                   <div className="mono" style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 2 }}>
                     {MAINNET_ROUTER_PATH}
@@ -332,8 +313,8 @@ export default function App() {
                     {liveState.status === "live"
                       ? "gnoland-1 live"
                       : liveState.status === "checking"
-                        ? "probing gnoland-1..."
-                        : "deployed #2,332,645 (GPAS enabling)"}
+                        ? "checking gnoland-1..."
+                        : "deployed #2,332,645"}
                   </span>
                 </div>
               </div>
@@ -346,7 +327,7 @@ export default function App() {
                   className={`action-tab brake ${proofMode === "broken" ? "active" : ""}`}
                   onClick={() => handleProofAction("broken")}
                 >
-                  Promote Broken v2 (Brake)
+                  Try Broken v2 (Blocked)
                 </button>
                 <button
                   type="button"
@@ -355,7 +336,7 @@ export default function App() {
                   className={`action-tab accel ${proofMode === "valid" ? "active" : ""}`}
                   onClick={() => handleProofAction("valid")}
                 >
-                  Promote Valid v2 (Accelerator)
+                  Ship Valid v2 (Instant Flip)
                 </button>
                 <button
                   type="button"
@@ -364,7 +345,7 @@ export default function App() {
                   className={`action-tab rollback ${proofMode === "rollback" ? "active" : ""}`}
                   onClick={() => handleProofAction("rollback")}
                 >
-                  Rollback 1-Tx
+                  Undo to v1 (1-Tx Rollback)
                 </button>
               </div>
 
@@ -388,27 +369,27 @@ export default function App() {
                     ) : (
                       <RotateCcw size={18} color="#FFFFFF" strokeWidth={1.75} />
                     )}
-                    <span className="mono" style={{ fontSize: 13, fontWeight: 500 }}>
+                    <span style={{ fontSize: 14, fontWeight: 500 }}>
                       {proofMode === "broken"
-                        ? "BLOCKED: 4 invariant violations (active stays v1.0.0)"
+                        ? "Blocked: 4 safety checks failed, so live users stay safely on v1.0.0."
                         : proofMode === "valid"
-                          ? "PASS: atomic cutover v1.0.0 -> v2.0.0-valid"
-                          : "ROLLED_BACK: restored v1.0.0 in 1 tx"}
+                          ? "Approved: all 4 checks passed and traffic flipped to v2.0.0-valid."
+                          : "Rolled back: live traffic is safely back on v1.0.0 in one transaction."}
                     </span>
                   </div>
                   <div className="mono" style={{ fontSize: 12, color: "var(--ink-muted)" }}>
-                    Active: <strong style={{ color: "#fff" }}>{activeRealm}</strong> · Audit entries: {auditCount}
+                    Live now: <strong style={{ color: "#fff" }}>{activeRealm}</strong> · Audit log: {auditCount}
                   </div>
                 </div>
 
                 <table className="diff-table mono">
                   <thead>
                     <tr>
-                      <th>Key</th>
+                      <th>Check</th>
                       <th>Rule</th>
                       <th>Expected</th>
-                      <th>Actual</th>
-                      <th>Verdict</th>
+                      <th>Found</th>
+                      <th>Result</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -438,7 +419,71 @@ export default function App() {
         </div>
       </section>
 
-      {/* Section 4: Full-Bleed Lime-to-Amber-to-Orange Aurora & Kinetic Marquee (Panel 4) */}
+      {/* Section 3.5: Sticky-Left / Flowing-Right 3-Step Hairline Ledger + Mainnet Receipts */}
+      <section id="how" className="section-steps">
+        <div className="ledger-split">
+          <div className="ledger-sticky">
+            <h2>How an upgrade works in three steps</h2>
+            <p>
+              No centralized servers, no manual user migrations, and no guesswork. Everything runs directly inside Gno.land realms and leaves a public record anyone can inspect.
+            </p>
+          </div>
+
+          <div className="ledger-rows">
+            <div className="ledger-row">
+              <div className="ledger-num">01</div>
+              <div>
+                <h3>Set your permanent route and safety rules</h3>
+                <p>
+                  Register your v1 realm once on Groot and pick the rules that must never break: balance conservation, non-decreasing member counts, fee caps, and required gnoweb pages.
+                </p>
+              </div>
+            </div>
+
+            <div className="ledger-row">
+              <div className="ledger-num">02</div>
+              <div>
+                <h3>Deploy and stage your v2 update safely</h3>
+                <p>
+                  Upload your upgraded v2 realm to Gno.land and stage it on Groot. Live users continue using v1 with zero interruption while v2 sits ready for inspection.
+                </p>
+              </div>
+            </div>
+
+            <div className="ledger-row">
+              <div className="ledger-num">03</div>
+              <div>
+                <h3>Verify and switch in a single transaction</h3>
+                <p>
+                  Call <span className="mono">Promote</span>. If any safety rule fails, Groot refuses the switch and logs the exact mismatch on-chain. If all rules pass, your permanent link flips to v2 immediately—with 1-tx rollback always ready.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="receipts-box">
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: 12, alignItems: "baseline" }}>
+            <h3 style={{ fontSize: 18, fontWeight: 500 }}>Verified Gno.land Mainnet Deployments (gnoland-1)</h3>
+            <span className="mono" style={{ fontSize: 12, color: "var(--ink-muted)" }}>
+              Owner: {MAINNET_ADDR}
+            </span>
+          </div>
+          <div className="receipts-grid mono">
+            {MAINNET_DEPLOYMENTS.map((d) => (
+              <div key={d.pkg} className="receipt-row">
+                <span style={{ color: "#ffffff" }}>{d.pkg}</span>
+                <span style={{ color: "var(--accent-lime)" }}>{d.block}</span>
+                <span style={{ color: "var(--ink-muted)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                  tx: {d.txHash}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Section 4: Full-Bleed Aurora & Kinetic Marquee */}
       <section id="mainnet" ref={auroraRef} className="section-aurora">
         <div className="aurora-beam" aria-hidden="true" />
 
@@ -452,7 +497,7 @@ export default function App() {
 
         <div className="aurora-copy-block">
           <p>
-            Five packages compiled, tested across real realm boundaries, and deployed live on Gno.land mainnet at blocks #2,332,645 through #2,332,657.
+            Built for the Gnome Tavern Hackathon. Five packages compiled, tested across real realm boundaries, and deployed live on Gno.land mainnet.
           </p>
           <div style={{ display: "flex", justifyContent: "center", gap: 14, flexWrap: "wrap" }}>
             <a className="cta-grad-btn" href={MAINNET_GNOWEB_URL} target="_blank" rel="noreferrer">
@@ -474,7 +519,7 @@ export default function App() {
                 color: "rgba(255,255,255,0.88)",
               }}
             >
-              Source on GitHub <ArrowUpRight size={15} strokeWidth={1.75} />
+              Read source on GitHub <ArrowUpRight size={15} strokeWidth={1.75} />
             </a>
           </div>
         </div>
@@ -488,11 +533,9 @@ export default function App() {
           <span style={{ color: "var(--ink-muted)" }}>Gnome Tavern Hackathon · gnoland-1</span>
         </div>
         <div className="mono" style={{ display: "flex", flexWrap: "wrap", gap: 16, fontSize: 12 }}>
-          {MAINNET_DEPLOYMENTS.slice(0, 3).map((d) => (
-            <span key={d.pkg}>
-              {d.pkg} <span style={{ color: "var(--ink-secondary)" }}>{d.block}</span>
-            </span>
-          ))}
+          <span>p/cutover #2,332,645</span>
+          <span>r/cutover #2,332,648</span>
+          <span>5 packages live</span>
         </div>
       </footer>
     </div>

@@ -638,6 +638,95 @@ a:focus-visible {
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+/* Section 3.5: Sticky-Left / Flowing-Right Hairline Ledger (How It Works + Mainnet Receipts) */
+.section-steps {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 96px 24px 120px;
+}
+
+.ledger-split {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 56px;
+  align-items: start;
+}
+
+.ledger-sticky {
+  position: sticky;
+  top: 112px;
+}
+
+.ledger-sticky h2 {
+  font-size: clamp(1.9rem, 3.4vw, 2.8rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  margin-bottom: 14px;
+}
+
+.ledger-sticky p {
+  font-size: 15px;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+  max-width: 380px;
+}
+
+.ledger-rows {
+  border-top: 1px solid var(--border-hairline);
+}
+
+.ledger-row {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 16px;
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.ledger-num {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--accent-lime);
+  padding-top: 3px;
+}
+
+.ledger-row h3 {
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+.ledger-row p {
+  font-size: 14px;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.receipts-box {
+  margin-top: 64px;
+  border-top: 1px solid var(--border-hairline);
+  padding-top: 36px;
+}
+
+.receipts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-top: 18px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.receipt-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 2fr;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 13px;
+}
+
 /* Section 4: Full-Bleed Aurora & Kinetic Marquee (Panel 4) */
 .section-aurora {
   position: relative;
@@ -737,6 +826,17 @@ a:focus-visible {
   }
   .floating-cube, .floating-brake {
     display: none;
+  }
+  .ledger-split {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .ledger-sticky {
+    position: static;
+  }
+  .receipt-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
   }
 }
 
