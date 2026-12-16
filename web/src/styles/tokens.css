@@ -800,6 +800,209 @@ a:focus-visible {
   color: var(--ink-muted);
 }
 
+/* Left-Sidebar App Shell (Guides the Eye: Actions Left, Focused Stage Right) */
+.app-shell {
+  display: grid;
+  grid-template-columns: 272px minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+.app-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px 16px;
+  background: #0d0d0f;
+  border-right: 1px solid var(--border-hairline);
+  overflow-y: auto;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 4px 12px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sidebar-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  padding: 0 4px;
+}
+
+.sidebar-input {
+  background: #141417;
+  border: 1px solid var(--border-hairline);
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: #ffffff;
+  font-size: 13px;
+  width: 100%;
+}
+
+.sidebar-input:focus {
+  outline: none;
+  border-color: var(--accent-lime);
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--ink-secondary);
+  text-align: left;
+  transition: background 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+
+@media (hover: hover) {
+  .sidebar-nav-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+  }
+}
+
+.sidebar-nav-item.active {
+  background: rgba(255, 255, 255, 0.09);
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.sidebar-count {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+.sidebar-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.sidebar-btn-primary,
+.sidebar-btn-danger,
+.sidebar-btn-neutral {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  transition: transform 140ms var(--ease-out), opacity 150ms var(--ease-out), background 150ms var(--ease-out);
+}
+
+.sidebar-btn-primary:active,
+.sidebar-btn-danger:active,
+.sidebar-btn-neutral:active {
+  transform: scale(0.97);
+}
+
+.sidebar-btn-primary {
+  background: var(--accent-lime);
+  color: #080808;
+}
+
+.sidebar-btn-danger {
+  background: rgba(255, 77, 28, 0.12);
+  border: 1px solid rgba(255, 77, 28, 0.40);
+  color: #ff9a7e;
+}
+
+.sidebar-btn-neutral {
+  background: #141417;
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-secondary);
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.sidebar-wallet-btn {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #080808;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sidebar-wallet-connected {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ink-secondary);
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #141417;
+  border: 1px solid var(--border-hairline);
+}
+
+.app-content {
+  padding: 28px 36px 64px;
+  max-width: 1120px;
+  width: 100%;
+}
+
+.content-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+  .app-sidebar {
+    position: static;
+    height: auto;
+    border-right: none;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .app-content {
+    padding: 20px 16px 48px;
+  }
+}
+
 /* Real Mainnet Switchyard Console View */
 .console-page {
   min-height: 100dvh;

@@ -5,7 +5,10 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  GitBranch,
+  History,
   RefreshCw,
+  ShieldCheck,
   Terminal,
   Wallet,
 } from "lucide-react";
@@ -26,11 +29,10 @@ import {
   queryActiveVersion,
   queryChainHeight,
   queryRender,
-  REALM_PATHS,
   TxReceipt,
 } from "../data/gnoClient";
 
-type ViewMode = "structured" | "raw";
+type NavSection = "overview" | "checks" | "history" | "cli";
 type RawTab = "dashboard" | "app" | "audit";
 
 interface ConsoleViewProps {
@@ -40,7 +42,7 @@ interface ConsoleViewProps {
 export const ConsoleView: React.FC<ConsoleViewProps> = ({ onBack }) => {
   const [appID, setAppID] = useState("treasury");
   const [subRoute, setSubRoute] = useState("");
-  const [viewMode, setViewMode] = useState<ViewMode>("structured");
+  const [section, setSection] = useState<NavSection>("overview");
   const [rawTab, setRawTab] = useState<RawTab>("dashboard");
 
   const [height, setHeight] = useState<string | null>(null);
@@ -112,9 +114,10 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({ onBack }) => {
 
   const handleTx = async (func: string, args: string[], pkg = MAINNET_ROUTER_PATH) => {
     if (!account) {
-      setWalletMsg("Connect Adena Wallet to sign and broadcast real gnoland-1 transactions.");
+      setWalletMsg("Connect Adena Wallet first to broadcast real gnoland-1 transactions.");
       return;
     }
+    setWalletMsg(null);
     setTxPending(true);
     setLastTx(null);
     const receipt = await executeRealmCall(account.address, pkg, func, args);
@@ -149,418 +152,439 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({ onBack }) => {
   };
 
   return (
-    <div className="console-page">
-      {/* Top Control Plane Header */}
-      <header className="console-header">
-        <div className="console-header-left">
-          <button type="button" className="console-back" onClick={onBack}>
-            <ArrowLeft size={15} strokeWidth={1.75} />
-            <span>Landing</span>
-          </button>
-          <span className="console-divider" />
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, fontWeight: 600 }}>
-            <BrandMark size={20} />
-            <span>Groot Switchyard</span>
+    <div className="app-shell">
+      {/* Left Sidebar: Where You Click & Do Things */}
+      <aside className="app-sidebar">
+        <div className="sidebar-brand">
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <BrandMark size={22} />
+            <span style={{ fontWeight: 600, fontSize: 16, letterSpacing: "-0.03em" }}>Groot</span>
           </div>
+          <button type="button" className="console-back" onClick={onBack} title="Back to landing page">
+            <ArrowLeft size={14} strokeWidth={1.75} />
+            <span>Home</span>
+          </button>
         </div>
 
-        <div className="console-header-right">
-          <div className="mono console-chain-status">
-            <span className="device-dot" style={{ background: height ? "var(--accent-lime)" : "var(--accent-amber)" }} />
-            <span>gnoland-1 {height ? `#${Number(height).toLocaleString()}` : "connecting"}</span>
-          </div>
+        {/* Target App Selector */}
+        <div className="sidebar-group">
+          <label className="sidebar-label" htmlFor="app-id-input">Active app</label>
+          <input
+            id="app-id-input"
+            type="text"
+            value={appID}
+            onChange={(e) => setAppID(e.target.value)}
+            placeholder="treasury"
+            className="sidebar-input mono"
+          />
+        </div>
 
+        {/* Guided Navigation Tabs */}
+        <nav className="sidebar-nav" aria-label="Console views">
+          <div className="sidebar-label">Views</div>
+          <button
+            type="button"
+            className={`sidebar-nav-item ${section === "overview" ? "active" : ""}`}
+            onClick={() => setSection("overview")}
+          >
+            <GitBranch size={16} strokeWidth={1.6} />
+            <span>Overview & switch</span>
+          </button>
+          <button
+            type="button"
+            className={`sidebar-nav-item ${section === "checks" ? "active" : ""}`}
+            onClick={() => setSection("checks")}
+          >
+            <ShieldCheck size={16} strokeWidth={1.6} />
+            <span>Safety checks</span>
+            {lastReport && (
+              <span
+                className="mono sidebar-count"
+                style={{ color: lastReport.status === "PASS" ? "var(--accent-lime)" : "var(--accent-orange)" }}
+              >
+                {lastReport.status}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            className={`sidebar-nav-item ${section === "history" ? "active" : ""}`}
+            onClick={() => setSection("history")}
+          >
+            <History size={16} strokeWidth={1.6} />
+            <span>Revision history</span>
+            <span className="mono sidebar-count">{auditEntries.length}</span>
+          </button>
+          <button
+            type="button"
+            className={`sidebar-nav-item ${section === "cli" ? "active" : ""}`}
+            onClick={() => setSection("cli")}
+          >
+            <Terminal size={16} strokeWidth={1.6} />
+            <span>CLI & raw gnoweb</span>
+          </button>
+        </nav>
+
+        {/* Pinned On-Chain Action Dock */}
+        <div className="sidebar-actions">
+          <div className="sidebar-label">Run on gnoland-1</div>
+          <button
+            type="button"
+            disabled={txPending}
+            className="sidebar-btn-primary"
+            onClick={() => handleTx("Promote", [appID, "v2.0.0-valid"])}
+          >
+            Ship Valid v2 (100% live)
+          </button>
+          <button
+            type="button"
+            disabled={txPending}
+            className="sidebar-btn-danger"
+            onClick={() => handleTx("Promote", [appID, "v2.0.0-broken"])}
+          >
+            Test Broken v2 (Brake)
+          </button>
+          <button
+            type="button"
+            disabled={txPending}
+            className="sidebar-btn-neutral"
+            onClick={() => handleTx("Rollback", [appID])}
+          >
+            Undo to v1 (Rollback)
+          </button>
+        </div>
+
+        {/* Bottom Wallet Status */}
+        <div className="sidebar-footer">
           {account ? (
-            <div className="mono console-wallet-pill">
-              <Wallet size={14} strokeWidth={1.75} />
+            <div className="mono sidebar-wallet-connected">
+              <span className="device-dot" style={{ background: "var(--accent-lime)" }} />
               <span>{account.address.slice(0, 8)}...{account.address.slice(-6)}</span>
             </div>
           ) : (
-            <button type="button" className="console-primary-btn" onClick={handleConnect}>
+            <button type="button" className="sidebar-wallet-btn" onClick={handleConnect}>
               <Wallet size={14} strokeWidth={1.75} />
-              <span>Connect Adena</span>
+              <span>Connect Adena Wallet</span>
             </button>
           )}
         </div>
-      </header>
+      </aside>
 
-      <main className="console-main">
-        {/* 1. Visual Blue/Green Traffic-Switch Topology (Argo Rollouts + Cloudflare pattern) */}
-        <section className="console-panel">
-          <div className="console-panel-head">
-            <div>
-              <h1 style={{ fontSize: 22, fontWeight: 500, letterSpacing: "-0.02em" }}>
-                Blue/Green Traffic Topology
-              </h1>
-              <p className="mono" style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 4 }}>
-                {MAINNET_ROUTER_PATH}:app/{appID}
-              </p>
+      {/* Right Main Stage: Focused Single-View Content */}
+      <main className="app-content">
+        <div className="content-topbar">
+          <div>
+            <h1 style={{ fontSize: 22, fontWeight: 500, letterSpacing: "-0.025em" }}>
+              {section === "overview" && "Blue/Green Switchboard"}
+              {section === "checks" && "On-Chain Safety Checks"}
+              {section === "history" && "Revision & Refusal History"}
+              {section === "cli" && "CLI Commands & Raw gnoweb"}
+            </h1>
+            <p style={{ fontSize: 13, color: "var(--ink-muted)", marginTop: 3 }}>
+              {section === "overview" && "See which realm version is serving your permanent URL right now."}
+              {section === "checks" && "Every rule Groot verified before allowing or blocking the last upgrade."}
+              {section === "history" && "Permanent on-chain log of every upgrade, refusal, and rollback."}
+              {section === "cli" && "Run transactions directly with gnokey or inspect raw gnoweb output."}
+            </p>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <div className="mono console-chain-status">
+              <span className="device-dot" style={{ background: height ? "var(--accent-lime)" : "var(--accent-amber)" }} />
+              <span>gnoland-1 {height ? `#${Number(height).toLocaleString()}` : "connecting"}</span>
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <div className="seg-pill" role="tablist" aria-label="Console view mode">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={viewMode === "structured"}
-                  className={viewMode === "structured" ? "active" : ""}
-                  onClick={() => setViewMode("structured")}
-                >
-                  Structured view
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={viewMode === "raw"}
-                  className={viewMode === "raw" ? "active" : ""}
-                  onClick={() => setViewMode("raw")}
-                >
-                  Raw gnoweb
-                </button>
-              </div>
+            <button
+              type="button"
+              className="action-tab"
+              onClick={refreshChain}
+              disabled={loading}
+              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              <RefreshCw size={14} className={loading ? "spin" : ""} />
+              Sync
+            </button>
+            <a
+              href={MAINNET_GNOWEB_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="action-tab"
+              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+            >
+              gno.land <ArrowUpRight size={14} />
+            </a>
+          </div>
+        </div>
 
+        {/* Inline Wallet / TX Notices */}
+        {walletMsg && (
+          <div className="console-notice warn" style={{ margin: "0 0 16px" }}>
+            <span>{walletMsg}</span>
+            {!isAdenaInstalled() && (
               <a
-                href={MAINNET_GNOWEB_URL}
+                href="https://adena.app"
                 target="_blank"
                 rel="noreferrer"
-                className="action-tab"
-                style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
+                style={{ color: "#fff", textDecoration: "underline", marginLeft: 8 }}
               >
-                gno.land <ArrowUpRight size={14} />
+                Install Adena
               </a>
-              <button
-                type="button"
-                className="action-tab"
-                onClick={refreshChain}
-                disabled={loading}
-                style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-              >
-                <RefreshCw size={14} className={loading ? "spin" : ""} />
-                Sync
-              </button>
-            </div>
+            )}
           </div>
+        )}
 
-          {/* Topology Rail Diagram */}
-          <div className="topo-grid">
-            <div className="topo-node">
-              <div className="topo-label">Permanent URL</div>
-              <div className="mono topo-title">:app/{appID}</div>
-              <div className="mono topo-meta">Zero broken links</div>
-            </div>
+        {lastTx && (
+          <div className={`console-notice ${lastTx.ok ? "ok" : "err"} mono`} style={{ margin: "0 0 16px" }}>
+            <span>{lastTx.message}</span>
+            {lastTx.hash && <span style={{ opacity: 0.85 }}>TX: {lastTx.hash}</span>}
+          </div>
+        )}
 
-            <div className="topo-connector" aria-hidden="true">
-              <div className="topo-line" style={{ background: isWired ? "var(--accent-lime)" : "var(--border-strong)" }} />
-            </div>
-
-            <div className="topo-node gate">
-              <div className="topo-label">Invariant Gate</div>
-              <div className="mono topo-title">p/cutover.Verify</div>
-              <div className="mono topo-meta">
-                {appRow ? `${appRow.rulesCount} rules active` : "Awaiting realm wire"}
-              </div>
-            </div>
-
-            <div className="topo-connector" aria-hidden="true">
-              <div className="topo-line" style={{ background: isWired ? "var(--accent-lime)" : "var(--border-strong)" }} />
-            </div>
-
-            <div className="topo-targets">
-              <div className={`topo-target ${isV1Live ? "live-blue" : ""}`}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                  <span className="mono" style={{ fontWeight: 500 }}>v1.0.0 · Blue</span>
-                  <span className="mono topo-weight" style={{ color: isV1Live ? "var(--accent-lime)" : "var(--ink-muted)" }}>
-                    {isV1Live ? "100% LIVE" : appRow?.rollbackTarget === "v1.0.0" ? "0% ROLLBACK" : "0% STANDBY"}
-                  </span>
+        {/* TAB 1: Overview & Switchboard */}
+        {section === "overview" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <section className="console-panel">
+              <div className="topo-grid">
+                <div className="topo-node">
+                  <div className="topo-label">Permanent link</div>
+                  <div className="mono topo-title">:app/{appID}</div>
+                  <div className="mono topo-meta">Never breaks on upgrade</div>
                 </div>
-                <div className="mono topo-meta">treasury_v1 · #2,332,651</div>
-              </div>
 
-              <div className={`topo-target ${isV2Live ? "live-green" : ""}`}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                  <span className="mono" style={{ fontWeight: 500 }}>v2.0.0-valid · Green</span>
-                  <span className="mono topo-weight" style={{ color: isV2Live ? "var(--accent-lime)" : "var(--ink-muted)" }}>
-                    {isV2Live ? "100% LIVE" : "0% STAGED"}
-                  </span>
+                <div className="topo-connector" aria-hidden="true">
+                  <div className="topo-line" style={{ background: isWired ? "var(--accent-lime)" : "var(--border-strong)" }} />
                 </div>
-                <div className="mono topo-meta">treasury_v2_valid · #2,332,657</div>
-              </div>
 
-              <div className="topo-target broken">
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                  <span className="mono" style={{ fontWeight: 500 }}>v2.0.0-broken · Test</span>
-                  <span className="mono topo-weight" style={{ color: "var(--accent-orange)" }}>
-                    0% BLOCKED
-                  </span>
+                <div className="topo-node gate">
+                  <div className="topo-label">Safety gate</div>
+                  <div className="mono topo-title">p/cutover.Verify</div>
+                  <div className="mono topo-meta">
+                    {appRow ? `${appRow.rulesCount} rules active` : "Awaiting realm wire"}
+                  </div>
                 </div>
-                <div className="mono topo-meta">treasury_v2_broken · #2,332,654</div>
+
+                <div className="topo-connector" aria-hidden="true">
+                  <div className="topo-line" style={{ background: isWired ? "var(--accent-lime)" : "var(--border-strong)" }} />
+                </div>
+
+                <div className="topo-targets">
+                  <div className={`topo-target ${isV1Live ? "live-blue" : ""}`}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                      <span className="mono" style={{ fontWeight: 500 }}>v1.0.0 · Blue</span>
+                      <span className="mono topo-weight" style={{ color: isV1Live ? "var(--accent-lime)" : "var(--ink-muted)" }}>
+                        {isV1Live ? "100% LIVE" : appRow?.rollbackTarget === "v1.0.0" ? "0% ROLLBACK" : "0% STANDBY"}
+                      </span>
+                    </div>
+                    <div className="mono topo-meta">treasury_v1 · #2,332,651</div>
+                  </div>
+
+                  <div className={`topo-target ${isV2Live ? "live-green" : ""}`}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                      <span className="mono" style={{ fontWeight: 500 }}>v2.0.0-valid · Green</span>
+                      <span className="mono topo-weight" style={{ color: isV2Live ? "var(--accent-lime)" : "var(--ink-muted)" }}>
+                        {isV2Live ? "100% LIVE" : "0% STAGED"}
+                      </span>
+                    </div>
+                    <div className="mono topo-meta">treasury_v2_valid · #2,332,657</div>
+                  </div>
+
+                  <div className="topo-target broken">
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                      <span className="mono" style={{ fontWeight: 500 }}>v2.0.0-broken · Test</span>
+                      <span className="mono topo-weight" style={{ color: "var(--accent-orange)" }}>
+                        0% BLOCKED
+                      </span>
+                    </div>
+                    <div className="mono topo-meta">treasury_v2_broken · #2,332,654</div>
+                  </div>
+                </div>
               </div>
-            </div>
+            </section>
+
+            {/* Live Permanent Route Preview */}
+            <section className="console-panel">
+              <div className="console-panel-head">
+                <div>
+                  <h2 style={{ fontSize: 16, fontWeight: 500 }}>Live page served at :app/{appID}</h2>
+                  <p className="mono" style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 2 }}>
+                    Active version: {activeVer || "Not wired yet"}
+                  </p>
+                </div>
+                <input
+                  type="text"
+                  value={subRoute}
+                  onChange={(e) => setSubRoute(e.target.value)}
+                  placeholder="Sub-route (balances, stats...)"
+                  className="sidebar-input mono"
+                  style={{ width: 220 }}
+                />
+              </div>
+              <pre className="console-output mono">{rawPages.app}</pre>
+            </section>
           </div>
+        )}
 
-          {/* App Selector + Real Adena Action Bar */}
-          <div className="console-controls">
-            <label className="console-field">
-              <span>Inspect App ID</span>
-              <input
-                type="text"
-                value={appID}
-                onChange={(e) => setAppID(e.target.value)}
-                placeholder="treasury"
-                className="mono"
-              />
-            </label>
-
-            <label className="console-field">
-              <span>Permanent Sub-route</span>
-              <input
-                type="text"
-                value={subRoute}
-                onChange={(e) => setSubRoute(e.target.value)}
-                placeholder="balances, stats, about"
-                className="mono"
-              />
-            </label>
-
-            <div className="console-stat">
-              <span>Active on gnoland-1</span>
-              <strong className="mono" style={{ color: activeVer ? "var(--accent-lime)" : "var(--ink-secondary)" }}>
-                {activeVer || "Awaiting 23:01 UTC GPAS wire"}
-              </strong>
-            </div>
-          </div>
-
-          <div className="console-tx-bar">
-            <button
-              type="button"
-              disabled={txPending}
-              className="action-tab brake active"
-              onClick={() => handleTx("Promote", [appID, "v2.0.0-broken"])}
-            >
-              Promote Broken v2 (Brake)
-            </button>
-            <button
-              type="button"
-              disabled={txPending}
-              className="action-tab accel active"
-              onClick={() => handleTx("Promote", [appID, "v2.0.0-valid"])}
-            >
-              Promote Valid v2 (100% Cutover)
-            </button>
-            <button
-              type="button"
-              disabled={txPending}
-              className="action-tab rollback"
-              onClick={() => handleTx("Rollback", [appID])}
-            >
-              Instant Rollback (1-Tx)
-            </button>
-            <button
-              type="button"
-              disabled={txPending}
-              className="action-tab"
-              onClick={() => handleTx("Wire", [], REALM_PATHS.v1)}
-            >
-              Wire treasury_v1
-            </button>
-          </div>
-
-          {walletMsg && (
-            <div className="console-notice warn">
-              <span>{walletMsg}</span>
-              {!isAdenaInstalled() && (
-                <a
-                  href="https://adena.app"
-                  target="_blank"
-                  rel="noreferrer"
-                  style={{ color: "#fff", textDecoration: "underline", marginLeft: 8 }}
+        {/* TAB 2: On-Chain Safety Checks */}
+        {section === "checks" && (
+          <section className="console-panel">
+            <div className="console-panel-head">
+              <h2 style={{ fontSize: 16, fontWeight: 500 }}>Latest Verification Receipt</h2>
+              {lastReport && (
+                <span
+                  className="mono"
+                  style={{
+                    fontSize: 12,
+                    color: lastReport.status === "PASS" ? "var(--accent-lime)" : "var(--accent-orange)",
+                    fontWeight: 500,
+                  }}
                 >
-                  Install Adena
-                </a>
+                  {lastReport.status} · {lastReport.transition}
+                </span>
               )}
             </div>
-          )}
-
-          {lastTx && (
-            <div className={`console-notice ${lastTx.ok ? "ok" : "err"} mono`}>
-              <span>{lastTx.message}</span>
-              {lastTx.hash && <span style={{ opacity: 0.85 }}>TX: {lastTx.hash}</span>}
-            </div>
-          )}
-        </section>
-
-        {/* 2. Structured View (Pre-Flight Checks + Revision Timeline + Live App Output) OR Raw gnoweb View */}
-        {viewMode === "structured" ? (
-          <div className="console-split">
-            {/* Left: Pre-Flight Check Matrix + Live Permanent Route Preview */}
-            <section className="console-panel">
-              <div className="console-panel-head">
-                <h2 style={{ fontSize: 16, fontWeight: 500 }}>Latest On-Chain Verification Receipt</h2>
-                {lastReport && (
-                  <span
-                    className="mono"
-                    style={{
-                      fontSize: 12,
-                      color: lastReport.status === "PASS" ? "var(--accent-lime)" : "var(--accent-orange)",
-                      fontWeight: 500,
-                    }}
-                  >
-                    {lastReport.status} · {lastReport.transition}
-                  </span>
-                )}
-              </div>
-
-              <div className="proof-body">
-                {lastReport ? (
-                  lastReport.violations.length === 0 ? (
-                    <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, color: "var(--accent-lime)" }}>
-                      <CheckCircle2 size={18} strokeWidth={1.75} />
-                      <span>All {lastReport.checks} shadow invariants passed on gnoland-1.</span>
-                    </div>
-                  ) : (
-                    <table className="diff-table mono" style={{ marginTop: 0 }}>
-                      <thead>
-                        <tr>
-                          <th>Key</th>
-                          <th>Expected</th>
-                          <th>Found</th>
-                          <th>Reason</th>
+            <div className="proof-body">
+              {lastReport ? (
+                lastReport.violations.length === 0 ? (
+                  <div style={{ display: "flex", alignItems: "center", gap: 10, fontSize: 14, color: "var(--accent-lime)" }}>
+                    <CheckCircle2 size={18} strokeWidth={1.75} />
+                    <span>All {lastReport.checks} safety checks passed on gnoland-1. Traffic flipped cleanly.</span>
+                  </div>
+                ) : (
+                  <table className="diff-table mono" style={{ marginTop: 0 }}>
+                    <thead>
+                      <tr>
+                        <th>Check</th>
+                        <th>Rule</th>
+                        <th>Expected</th>
+                        <th>Found</th>
+                        <th>Reason</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {lastReport.violations.map((v) => (
+                        <tr key={v.key}>
+                          <td>{v.key}</td>
+                          <td style={{ color: "var(--ink-muted)" }}>{v.rule}</td>
+                          <td>{v.expected}</td>
+                          <td style={{ color: "var(--accent-orange)" }}>{v.actual}</td>
+                          <td style={{ color: "var(--ink-secondary)" }}>{v.reason}</td>
                         </tr>
-                      </thead>
-                      <tbody>
-                        {lastReport.violations.map((v) => (
-                          <tr key={v.key}>
-                            <td>{v.key}</td>
-                            <td>{v.expected}</td>
-                            <td style={{ color: "var(--accent-orange)" }}>{v.actual}</td>
-                            <td style={{ color: "var(--ink-secondary)" }}>{v.reason}</td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  )
-                ) : (
-                  <p style={{ fontSize: 13, color: "var(--ink-muted)" }}>
-                    No promotion receipt recorded yet for <span className="mono">{appID}</span>. Once wired, run Promote Broken v2 or Promote Valid v2 to populate live receipts.
-                  </p>
-                )}
-
-                <div style={{ marginTop: 22, paddingTop: 18, borderTop: "1px solid var(--border-hairline)" }}>
-                  <div className="mono" style={{ fontSize: 12, color: "var(--ink-muted)", marginBottom: 8 }}>
-                    Live permanent route output (:app/{appID}{subRoute ? `/${subRoute}` : ""})
-                  </div>
-                  <pre className="console-output mono" style={{ padding: 14, minHeight: 110, background: "#0b0b0c", borderRadius: 12, border: "1px solid var(--border-hairline)" }}>
-                    {rawPages.app}
-                  </pre>
-                </div>
-              </div>
-            </section>
-
-            {/* Right: Vertical Revision & Refusal Timeline (Vercel Deployments pattern) */}
-            <section className="console-panel">
-              <div className="console-panel-head">
-                <h2 style={{ fontSize: 16, fontWeight: 500 }}>Revision & Refusal Timeline</h2>
-                <span className="mono" style={{ fontSize: 12, color: "var(--ink-muted)" }}>
-                  {auditEntries.length} events
-                </span>
-              </div>
-
-              <div className="timeline-list">
-                {auditEntries.length === 0 ? (
-                  <div style={{ padding: 24, fontSize: 13, color: "var(--ink-muted)" }}>
-                    No on-chain audit entries yet for <span className="mono">{appID}</span>.
-                  </div>
-                ) : (
-                  auditEntries.map((entry) => (
-                    <div key={`${entry.seq}-${entry.action}`} className="timeline-item">
-                      <span
-                        className="timeline-dot"
-                        style={{ background: actionColor(entry.action) }}
-                      />
-                      <div style={{ minWidth: 0, flex: 1 }}>
-                        <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-                          <span className="mono" style={{ fontSize: 13, fontWeight: 500, color: actionColor(entry.action) }}>
-                            {entry.action}
-                          </span>
-                          <span className="mono" style={{ fontSize: 12, color: "var(--ink-muted)" }}>
-                            block #{entry.block}
-                          </span>
-                        </div>
-                        <div className="mono" style={{ fontSize: 12, color: "#fff", marginTop: 2 }}>
-                          {entry.transition}
-                        </div>
-                        <div style={{ fontSize: 13, color: "var(--ink-secondary)", marginTop: 4 }}>
-                          {entry.summary}
-                        </div>
-                      </div>
-                    </div>
-                  ))
-                )}
-              </div>
-            </section>
-          </div>
-        ) : (
-          <section className="console-panel">
-            <div className="console-tabs" role="tablist" aria-label="Raw gnoweb views">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={rawTab === "dashboard"}
-                className={`console-tab ${rawTab === "dashboard" ? "active" : ""}`}
-                onClick={() => setRawTab("dashboard")}
-              >
-                cutover:
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={rawTab === "app"}
-                className={`console-tab ${rawTab === "app" ? "active" : ""}`}
-                onClick={() => setRawTab("app")}
-              >
-                :app/{appID}{subRoute ? `/${subRoute}` : ""}
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={rawTab === "audit"}
-                className={`console-tab ${rawTab === "audit" ? "active" : ""}`}
-                onClick={() => setRawTab("audit")}
-              >
-                :audit/{appID}
-              </button>
+                      ))}
+                    </tbody>
+                  </table>
+                )
+              ) : (
+                <p style={{ fontSize: 14, color: "var(--ink-muted)" }}>
+                  No upgrade check recorded yet for <span className="mono">{appID}</span>. Use the left sidebar to run{" "}
+                  <strong>Test Broken v2 (Brake)</strong> or <strong>Ship Valid v2</strong>.
+                </p>
+              )}
             </div>
-            <pre className="console-output mono">{rawPages[rawTab]}</pre>
           </section>
         )}
 
-        {/* 3. Direct gnokey CLI Commands */}
-        <section className="console-panel">
-          <div className="console-panel-head" style={{ paddingBottom: 14 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <Terminal size={16} strokeWidth={1.75} color="#8a8f98" />
-              <h2 style={{ fontSize: 16, fontWeight: 500 }}>Direct gnokey CLI commands (gnoland-1)</h2>
+        {/* TAB 3: Revision & Refusal History */}
+        {section === "history" && (
+          <section className="console-panel">
+            <div className="console-panel-head">
+              <h2 style={{ fontSize: 16, fontWeight: 500 }}>Immutable On-Chain Audit Log</h2>
+              <span className="mono" style={{ fontSize: 12, color: "var(--ink-muted)" }}>
+                {auditEntries.length} events
+              </span>
             </div>
-          </div>
-          <div className="cli-list">
-            {cliCommands.map((item) => (
-              <div key={item.id} className="cli-row">
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 4 }}>{item.label}</div>
-                  <code className="mono cli-code">{item.cmd}</code>
+            <div className="timeline-list">
+              {auditEntries.length === 0 ? (
+                <div style={{ padding: 24, fontSize: 14, color: "var(--ink-muted)" }}>
+                  No audit events yet for <span className="mono">{appID}</span>.
                 </div>
+              ) : (
+                auditEntries.map((entry) => (
+                  <div key={`${entry.seq}-${entry.action}`} className="timeline-item">
+                    <span className="timeline-dot" style={{ background: actionColor(entry.action) }} />
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+                        <span className="mono" style={{ fontSize: 13, fontWeight: 500, color: actionColor(entry.action) }}>
+                          {entry.action}
+                        </span>
+                        <span className="mono" style={{ fontSize: 12, color: "var(--ink-muted)" }}>
+                          block #{entry.block}
+                        </span>
+                      </div>
+                      <div className="mono" style={{ fontSize: 12, color: "#fff", marginTop: 2 }}>
+                        {entry.transition}
+                      </div>
+                      <div style={{ fontSize: 13, color: "var(--ink-secondary)", marginTop: 4 }}>
+                        {entry.summary}
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* TAB 4: CLI & Raw gnoweb */}
+        {section === "cli" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <section className="console-panel">
+              <div className="console-panel-head">
+                <h2 style={{ fontSize: 16, fontWeight: 500 }}>Direct gnokey CLI commands (gnoland-1)</h2>
+              </div>
+              <div className="cli-list">
+                {cliCommands.map((item) => (
+                  <div key={item.id} className="cli-row">
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 13, fontWeight: 500, marginBottom: 4 }}>{item.label}</div>
+                      <code className="mono cli-code">{item.cmd}</code>
+                    </div>
+                    <button
+                      type="button"
+                      className="action-tab"
+                      onClick={() => copyCommand(item.id, item.cmd)}
+                      style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 6 }}
+                    >
+                      {copiedCmd === item.id ? <Check size={14} color="#5CE61C" /> : <Copy size={14} />}
+                      {copiedCmd === item.id ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="console-panel">
+              <div className="console-tabs" role="tablist" aria-label="Raw gnoweb views">
                 <button
                   type="button"
-                  className="action-tab"
-                  onClick={() => copyCommand(item.id, item.cmd)}
-                  style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 6 }}
+                  role="tab"
+                  aria-selected={rawTab === "dashboard"}
+                  className={`console-tab ${rawTab === "dashboard" ? "active" : ""}`}
+                  onClick={() => setRawTab("dashboard")}
                 >
-                  {copiedCmd === item.id ? <Check size={14} color="#5CE61C" /> : <Copy size={14} />}
-                  {copiedCmd === item.id ? "Copied" : "Copy"}
+                  cutover:
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={rawTab === "app"}
+                  className={`console-tab ${rawTab === "app" ? "active" : ""}`}
+                  onClick={() => setRawTab("app")}
+                >
+                  :app/{appID}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={rawTab === "audit"}
+                  className={`console-tab ${rawTab === "audit" ? "active" : ""}`}
+                  onClick={() => setRawTab("audit")}
+                >
+                  :audit/{appID}
                 </button>
               </div>
-            ))}
+              <pre className="console-output mono">{rawPages[rawTab]}</pre>
+            </section>
           </div>
-        </section>
+        )}
       </main>
     </div>
   );
