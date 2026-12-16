@@ -171,3 +171,98 @@ export const REALM_PATHS = {
   v2Broken: `gno.land/r/${MAINNET_ADDR}/treasury_v2_broken`,
   v2Valid: `gno.land/r/${MAINNET_ADDR}/treasury_v2_valid`,
 };
+
+export interface ParsedAuditEntry {
+  seq: string;
+  action: string;
+  transition: string;
+  block: string;
+  summary: string;
+}
+
+export interface ParsedViolation {
+  key: string;
+  rule: string;
+  expected: string;
+  actual: string;
+  reason: string;
+}
+
+export interface ParsedReport {
+  status: "PASS" | "BLOCKED";
+  transition: string;
+  checks: string;
+  violations: ParsedViolation[];
+}
+
+export interface ParsedAppRow {
+  active: string;
+  rollbackTarget: string;
+  staged: string[];
+  rulesCount: string;
+}
+
+function cleanCell(s: string): string {
+  return s.replace(/`/g, "").replace(/\*\*/g, "").trim();
+}
+
+export function parseAuditEntries(md: string): ParsedAuditEntry[] {
+  const out: ParsedAuditEntry[] = [];
+  for (const line of md.split(/\r?\n/)) {
+    if (!line.startsWith("|")) continue;
+    const cols = line.split("|").slice(1, -1).map(cleanCell);
+    if (cols.length === 5 && /^\d+$/.test(cols[0])) {
+      out.push({
+        seq: cols[0],
+        action: cols[1],
+        transition: cols[2],
+        block: cols[3],
+        summary: cols[4],
+      });
+    }
+  }
+  return out;
+}
+
+export function parseLastReport(md: string): ParsedReport | null {
+  const m = md.match(/\*\*Status:\*\*\s*`(PASS|BLOCKED)`\s*\|\s*\*\*Transition:\*\*\s*`([^`]+)`\s*\|\s*\*\*Checks:\*\*\s*(\d+)/);
+  if (!m) return null;
+  const violations: ParsedViolation[] = [];
+  const after = md.slice(m.index ?? 0);
+  for (const line of after.split(/\r?\n/)) {
+    if (!line.startsWith("|")) continue;
+    const cols = line.split("|").slice(1, -1).map(cleanCell);
+    if (cols.length === 5 && cols[0] !== "Key" && !cols[0].startsWith(":---")) {
+      violations.push({
+        key: cols[0],
+        rule: cols[1],
+        expected: cols[2],
+        actual: cols[3],
+        reason: cols[4],
+      });
+    }
+  }
+  return {
+    status: m[1] as "PASS" | "BLOCKED",
+    transition: m[2],
+    checks: m[3],
+    violations,
+  };
+}
+
+export function parseRegisteredApp(dashboardMd: string, appID: string): ParsedAppRow | null {
+  for (const line of dashboardMd.split(/\r?\n/)) {
+    if (!line.startsWith("|")) continue;
+    const cols = line.split("|").slice(1, -1).map(cleanCell);
+    if (cols.length >= 5 && cols[0] === appID) {
+      const staged = cols[3] === "none" ? [] : cols[3].split(",").map((x) => x.trim()).filter(Boolean);
+      return {
+        active: cols[1],
+        rollbackTarget: cols[2],
+        staged,
+        rulesCount: cols[4],
+      };
+    }
+  }
+  return null;
+}
