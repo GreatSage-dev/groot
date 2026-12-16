@@ -13,6 +13,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
+import { MarkdownView } from "./MarkdownView";
 import { MAINNET_GNOWEB_URL, MAINNET_ROUTER_PATH } from "../data/cutoverEngine";
 import {
   AdenaAccount,
@@ -99,7 +100,10 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({ onBack }) => {
   }, [appID, subRoute]);
 
   useEffect(() => {
-    refreshChain();
+    const timer = window.setTimeout(() => {
+      refreshChain();
+    }, 300);
+    return () => window.clearTimeout(timer);
   }, [refreshChain]);
 
   const handleConnect = async () => {
@@ -147,7 +151,7 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({ onBack }) => {
   const actionColor = (action: string) => {
     if (action === "PROMOTED") return "var(--accent-lime)";
     if (action === "REJECTED") return "var(--accent-orange)";
-    if (action === "ROLLED_BACK") return "#ffffff";
+    if (action === "ROLLED_BACK") return "var(--ink-primary)";
     return "var(--ink-muted)";
   };
 
@@ -413,12 +417,11 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({ onBack }) => {
                   type="text"
                   value={subRoute}
                   onChange={(e) => setSubRoute(e.target.value)}
-                  placeholder="Sub-route (balances, stats...)"
-                  className="sidebar-input mono"
-                  style={{ width: 220 }}
+                  placeholder="Sub-route (e.g. stats)"
+                  className="sidebar-input mono subroute-input"
                 />
               </div>
-              <pre className="console-output mono">{rawPages.app}</pre>
+              <MarkdownView content={rawPages.app} />
             </section>
           </div>
         )}
@@ -543,7 +546,7 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({ onBack }) => {
                       onClick={() => copyCommand(item.id, item.cmd)}
                       style={{ flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 6 }}
                     >
-                      {copiedCmd === item.id ? <Check size={14} color="#5CE61C" /> : <Copy size={14} />}
+                      {copiedCmd === item.id ? <Check size={14} className="text-lime" /> : <Copy size={14} />}
                       {copiedCmd === item.id ? "Copied" : "Copy"}
                     </button>
                   </div>

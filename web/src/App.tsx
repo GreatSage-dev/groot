@@ -134,11 +134,11 @@ export default function App() {
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                   <span
                     className="device-dot"
-                    style={{ background: heroVer === "v2" ? "#047857" : "#1D4ED8" }}
+                    style={{ background: heroVer === "v2" ? "var(--signal-emerald)" : "var(--signal-blue)" }}
                   />
                   gno.land/r/g1ek9u.../cutover
                 </span>
-                <span style={{ color: "#52565e" }}>:app/treasury</span>
+                <span className="text-dark-muted">:app/treasury</span>
               </div>
 
               <div className="device-seg" role="tablist" aria-label="Active version preview">
@@ -166,23 +166,23 @@ export default function App() {
                 <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 4 }}>
                   Community Treasury
                 </div>
-                <div className="mono" style={{ fontSize: 12, color: "#52565e", marginBottom: 10 }}>
+                <div className="mono text-dark-muted" style={{ fontSize: 12, marginBottom: 10 }}>
                   {heroVer === "v1" ? "Serving: treasury_v1" : "Serving: treasury_v2_valid"}
                 </div>
                 <div className="device-row">
-                  <span style={{ color: "#52565e" }}>Total balance</span>
+                  <span className="text-dark-muted">Total balance</span>
                   <span className="mono" style={{ fontWeight: 500 }}>10,000 GNOT</span>
                 </div>
                 <div className="device-row">
-                  <span style={{ color: "#52565e" }}>Members</span>
+                  <span className="text-dark-muted">Members</span>
                   <span className="mono" style={{ fontWeight: 500 }}>{heroVer === "v1" ? "42" : "45 (+3)"}</span>
                 </div>
                 <div className="device-row">
-                  <span style={{ color: "#52565e" }}>Fee</span>
+                  <span className="text-dark-muted">Fee</span>
                   <span className="mono" style={{ fontWeight: 500 }}>{heroVer === "v1" ? "0.25%" : "0.20%"}</span>
                 </div>
                 <div className="device-row">
-                  <span style={{ color: "#52565e" }}>Pages</span>
+                  <span className="text-dark-muted">Pages</span>
                   <span className="mono" style={{ fontSize: 12 }}>
                     {heroVer === "v1" ? "/balances, /about" : "/balances, /about, /stats"}
                   </span>
@@ -190,16 +190,16 @@ export default function App() {
               </div>
 
               <div
+                className="text-dark-muted"
                 style={{
                   fontSize: 12,
-                  color: "#52565e",
                   display: "flex",
                   justifyContent: "space-between",
                   padding: "4px 4px 0",
                 }}
               >
                 <span>Same permanent link</span>
-                <span className="mono" style={{ color: heroVer === "v2" ? "#047857" : "#111214" }}>
+                <span className="mono" style={{ color: heroVer === "v2" ? "var(--signal-emerald)" : "var(--ink-dark)" }}>
                   {heroVer === "v2" ? "Switched in 1 tx" : "Zero broken links"}
                 </span>
               </div>
@@ -389,11 +389,11 @@ export default function App() {
                 >
                   <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                     {proofMode === "broken" ? (
-                      <ShieldAlert size={18} color="#FF4D1C" strokeWidth={1.75} />
+                      <ShieldAlert size={18} className="text-orange" strokeWidth={1.75} />
                     ) : proofMode === "valid" ? (
-                      <CheckCircle2 size={18} color="#5CE61C" strokeWidth={1.75} />
+                      <CheckCircle2 size={18} className="text-lime" strokeWidth={1.75} />
                     ) : (
-                      <RotateCcw size={18} color="#FFFFFF" strokeWidth={1.75} />
+                      <RotateCcw size={18} strokeWidth={1.75} />
                     )}
                     <span style={{ fontSize: 14, fontWeight: 500 }}>
                       {proofMode === "broken"

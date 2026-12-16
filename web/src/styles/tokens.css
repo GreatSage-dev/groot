@@ -15,6 +15,8 @@
   --accent-lime: #5ce61c;
   --accent-amber: #d98a00;
   --accent-orange: #ff4d1c;
+  --signal-blue: #1d4ed8;
+  --signal-emerald: #047857;
 
   --font-sans: "Space Grotesk", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -990,49 +992,104 @@ a:focus-visible {
 
 @media (max-width: 900px) {
   .app-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    overflow-x: clip;
   }
   .app-sidebar {
     position: static;
     height: auto;
+    min-width: 0;
+    width: 100%;
     border-right: none;
     border-bottom: 1px solid var(--border-hairline);
   }
   .app-content {
+    min-width: 0;
     padding: 20px 16px 48px;
+  }
+  .topo-title,
+  .topo-meta,
+  .console-chain-status {
+    overflow-wrap: anywhere;
   }
 }
 
-/* Real Mainnet Switchyard Console View */
-.console-page {
-  min-height: 100dvh;
-  background: var(--bg-canvas);
+/* Live Formatted Markdown Renderer (Console Overview) */
+.md-view {
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--ink-secondary);
+}
+
+.md-h1 {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--ink-primary);
+  letter-spacing: -0.02em;
+}
+
+.md-h2 {
+  font-size: 15px;
+  font-weight: 500;
   color: var(--ink-primary);
 }
 
-.console-header {
-  position: sticky;
-  top: 0;
-  z-index: 40;
+.md-list {
+  list-style: none;
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 24px;
-  background: rgba(12, 12, 12, 0.92);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--border-hairline);
+  flex-direction: column;
+  gap: 8px;
 }
 
-.console-header-left,
-.console-header-right {
+.md-list li {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--ink-primary);
 }
 
+.md-code {
+  font-size: 12px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--accent-lime);
+}
+
+.md-muted {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.md-link-label {
+  color: var(--ink-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.md-hr {
+  border: none;
+  border-top: 1px solid var(--border-hairline);
+  margin: 4px 0;
+}
+
+.md-p {
+  line-height: 1.55;
+}
+
+.md-table {
+  margin-top: 4px;
+}
+
+/* Shared Console Surface & Topology Utilities */
 .console-back {
   display: inline-flex;
   align-items: center;
@@ -1046,19 +1103,12 @@ a:focus-visible {
 
 @media (hover: hover) {
   .console-back:hover {
-    color: #fff;
+    color: var(--ink-primary);
     background: rgba(255, 255, 255, 0.06);
   }
 }
 
-.console-divider {
-  width: 1px;
-  height: 18px;
-  background: var(--border-hairline);
-}
-
-.console-chain-status,
-.console-wallet-pill {
+.console-chain-status {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -1066,38 +1116,12 @@ a:focus-visible {
   color: var(--ink-secondary);
   padding: 7px 12px;
   border-radius: 999px;
-  background: #141414;
+  background: var(--bg-pill);
   border: 1px solid var(--border-hairline);
 }
 
-.console-primary-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  padding: 8px 16px;
-  border-radius: 999px;
-  background: #ffffff;
-  color: #080808;
-  transition: transform 140ms var(--ease-out), opacity 160ms var(--ease-out);
-}
-
-.console-primary-btn:active {
-  transform: scale(0.97);
-}
-
-.console-main {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 32px 24px 72px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
 .console-panel {
-  background: #101010;
+  background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
   border-radius: 20px;
   overflow: hidden;
@@ -1113,63 +1137,8 @@ a:focus-visible {
   border-bottom: 1px solid var(--border-hairline);
 }
 
-.console-controls {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 16px;
-  padding: 18px 24px;
-  border-bottom: 1px solid var(--border-hairline);
-  background: #0c0c0c;
-}
-
-.console-field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-.console-field input {
-  background: #141414;
-  border: 1px solid var(--border-hairline);
-  border-radius: 10px;
-  padding: 9px 12px;
-  color: #ffffff;
-  font-size: 13px;
-}
-
-.console-field input:focus {
-  outline: none;
-  border-color: var(--accent-lime);
-}
-
-.console-stat {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  font-size: 12px;
-  color: var(--ink-muted);
-  padding: 8px 14px;
-  border-radius: 10px;
-  background: #141414;
-  border: 1px solid var(--border-hairline);
-}
-
-.console-stat strong {
-  font-size: 14px;
-}
-
-.console-tx-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 18px 24px;
-}
-
 .console-notice {
-  margin: 0 24px 18px;
+  margin: 0 0 16px;
   padding: 12px 14px;
   border-radius: 10px;
   font-size: 13px;
@@ -1203,7 +1172,7 @@ a:focus-visible {
   gap: 4px;
   padding: 12px 16px;
   border-bottom: 1px solid var(--border-hairline);
-  background: #141414;
+  background: var(--bg-pill);
 }
 
 .console-tab {
@@ -1217,7 +1186,7 @@ a:focus-visible {
 
 .console-tab.active {
   background: rgba(255, 255, 255, 0.10);
-  color: #ffffff;
+  color: var(--ink-primary);
 }
 
 .console-output {
@@ -1228,11 +1197,7 @@ a:focus-visible {
   white-space: pre-wrap;
   word-break: break-word;
   overflow-x: auto;
-  min-height: 200px;
-}
-
-.console-output.err {
-  color: #ff8c6b;
+  min-height: 180px;
 }
 
 .cli-list {
@@ -1260,7 +1225,7 @@ a:focus-visible {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 760px;
+  max-width: 720px;
 }
 
 .spin {
@@ -1271,40 +1236,16 @@ a:focus-visible {
   to { transform: rotate(360deg); }
 }
 
-.seg-pill {
-  display: inline-flex;
-  background: #141414;
-  border: 1px solid var(--border-hairline);
-  border-radius: 10px;
-  padding: 3px;
-  gap: 2px;
-}
-
-.seg-pill button {
-  font-size: 12px;
-  font-weight: 500;
-  padding: 6px 12px;
-  border-radius: 7px;
-  color: var(--ink-secondary);
-  transition: background 150ms var(--ease-out), color 150ms var(--ease-out);
-}
-
-.seg-pill button.active {
-  background: rgba(255, 255, 255, 0.12);
-  color: #ffffff;
-}
-
 .topo-grid {
   display: grid;
   grid-template-columns: 1fr 42px 1fr 42px 1.6fr;
   align-items: center;
   padding: 24px;
-  border-bottom: 1px solid var(--border-hairline);
   background: #0b0b0c;
 }
 
 .topo-node {
-  background: #141414;
+  background: var(--bg-pill);
   border: 1px solid var(--border-hairline);
   border-radius: 14px;
   padding: 16px;
@@ -1323,7 +1264,7 @@ a:focus-visible {
 .topo-title {
   font-size: 14px;
   font-weight: 500;
-  color: #ffffff;
+  color: var(--ink-primary);
 }
 
 .topo-meta {
@@ -1350,7 +1291,7 @@ a:focus-visible {
 }
 
 .topo-target {
-  background: #141414;
+  background: var(--bg-pill);
   border: 1px solid var(--border-hairline);
   border-radius: 12px;
   padding: 11px 14px;
@@ -1370,13 +1311,6 @@ a:focus-visible {
 .topo-weight {
   font-size: 11px;
   font-weight: 500;
-}
-
-.console-split {
-  display: grid;
-  grid-template-columns: 1.25fr 1fr;
-  gap: 20px;
-  align-items: start;
 }
 
 .timeline-list {
@@ -1404,6 +1338,13 @@ a:focus-visible {
   flex-shrink: 0;
 }
 
+.text-lime { color: var(--accent-lime); }
+.text-orange { color: var(--accent-orange); }
+.text-muted { color: var(--ink-muted); }
+.text-secondary { color: var(--ink-secondary); }
+.text-dark-muted { color: var(--ink-dark-muted); }
+.subroute-input { width: 240px; }
+
 @media (max-width: 820px) {
   .topo-grid {
     grid-template-columns: 1fr;
@@ -1412,12 +1353,6 @@ a:focus-visible {
   .topo-connector {
     display: none;
   }
-  .console-split {
-    grid-template-columns: 1fr;
-  }
-  .console-controls {
-    grid-template-columns: 1fr;
-  }
   .cli-row {
     flex-direction: column;
     align-items: flex-start;
@@ -1425,6 +1360,9 @@ a:focus-visible {
   .cli-code {
     white-space: normal;
     word-break: break-all;
+  }
+  .subroute-input {
+    width: 100%;
   }
 }
 
