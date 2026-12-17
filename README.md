@@ -3,7 +3,7 @@ Mainnet realm or package path: gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr
 
 # Groot (on-chain package & realm name: `cutover2`)
 
-**Gno.land realms are immutable, so every fix means a new address and old bookmarks stay stuck on outdated code. Groot gives your app one permanent `gnoweb` page and one permanent `Exec` write doorway, verifies real on-chain `chain/banker` balances and routes before any cutover, blocks broken or lying `v2` upgrades automatically, flips verified releases live in 1 transaction, and switches traffic back to `v1` in 1 transaction.**
+**Gno.land realms are immutable, so every fix means a new address. Groot gives your app one permanent router — verifying real on-chain balances before flipping `v1 → v2` live in 1 transaction.**
 
 Live Switchyard Console: **https://usegroot.vercel.app/**  
 Live Mainnet Router (`gnoweb`): **https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover2**  
