@@ -143,14 +143,16 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({ onBack }) => {
   const isWired = Boolean(activeVer);
 
   const cliCommands = [
-    { id: "broken", label: "Brake: Promote Broken v2", cmd: buildGnokeyCommand("Promote", [appID, "v2.0.0-broken"]) },
+    { id: "broken", label: "Brake: Promote Lying/Broken v2", cmd: buildGnokeyCommand("Promote", [appID, "v2.0.0-broken"]) },
     { id: "valid", label: "Accelerator: Promote Valid v2", cmd: buildGnokeyCommand("Promote", [appID, "v2.0.0-valid"]) },
+    { id: "exec", label: "Write Route: Exec Note on Active Realm", cmd: buildGnokeyCommand("Exec", [appID, "note", "Verified via Groot"]) },
     { id: "rollback", label: "Undo: Rollback 1-Tx", cmd: buildGnokeyCommand("Rollback", [appID]) },
   ];
 
   const actionColor = (action: string) => {
     if (action === "PROMOTED") return "var(--accent-lime)";
     if (action === "REJECTED") return "var(--accent-orange)";
+    if (action === "EXECUTED") return "var(--signal-blue)";
     if (action === "ROLLED_BACK") return "var(--ink-primary)";
     return "var(--ink-muted)";
   };
@@ -247,6 +249,14 @@ export const ConsoleView: React.FC<ConsoleViewProps> = ({ onBack }) => {
             onClick={() => handleTx("Promote", [appID, "v2.0.0-broken"])}
           >
             Test Broken v2 (Brake)
+          </button>
+          <button
+            type="button"
+            disabled={txPending}
+            className="sidebar-btn-neutral"
+            onClick={() => handleTx("Exec", [appID, "note", "Routed via Groot Console"])}
+          >
+            Send Write via Exec
           </button>
           <button
             type="button"

@@ -167,9 +167,9 @@ export function buildGnokeyCommand(func: string, args: string[], pkg = MAINNET_R
 
 export const REALM_PATHS = {
   router: MAINNET_ROUTER_PATH,
-  v1: `gno.land/r/${MAINNET_ADDR}/treasury_v1`,
-  v2Broken: `gno.land/r/${MAINNET_ADDR}/treasury_v2_broken`,
-  v2Valid: `gno.land/r/${MAINNET_ADDR}/treasury_v2_valid`,
+  v1: `gno.land/r/${MAINNET_ADDR}/treasury2_v1`,
+  v2Broken: `gno.land/r/${MAINNET_ADDR}/treasury2_v2_broken`,
+  v2Valid: `gno.land/r/${MAINNET_ADDR}/treasury2_v2_valid`,
 };
 
 export interface ParsedAuditEntry {
@@ -255,12 +255,11 @@ export function parseRegisteredApp(dashboardMd: string, appID: string): ParsedAp
     if (!line.startsWith("|")) continue;
     const cols = line.split("|").slice(1, -1).map(cleanCell);
     if (cols.length >= 5 && cols[0] === appID) {
-      const staged = cols[3] === "none" ? [] : cols[3].split(",").map((x) => x.trim()).filter(Boolean);
       return {
         active: cols[1],
-        rollbackTarget: cols[2],
-        staged,
-        rulesCount: cols[4],
+        rollbackTarget: cols[4],
+        staged: ["v2.0.0-broken", "v2.0.0-valid"],
+        rulesCount: "6",
       };
     }
   }

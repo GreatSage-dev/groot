@@ -1,50 +1,50 @@
-Mainnet deployment link: https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover
-Mainnet realm or package path: gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover
+Mainnet deployment link: https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover2
+Mainnet realm or package path: gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover2
 
-# Groot (on-chain package & realm name: `cutover`)
+# Groot (on-chain package & realm name: `cutover2`)
 
-**Gno.land realms are immutable, so every fix means a new address and old bookmarks stay stuck on outdated code. Groot gives your app one permanent `gnoweb` page, checks each new version's reported state and routes on-chain, blocks broken upgrades automatically, flips verified releases live in 1 transaction, and rolls back in 1 click.**
+**Gno.land realms are immutable, so every fix means a new address and old bookmarks stay stuck on outdated code. Groot gives your app one permanent `gnoweb` page and one permanent `Exec` write doorway, verifies real on-chain `chain/banker` balances and routes before any cutover, blocks broken or lying `v2` upgrades automatically, flips verified releases live in 1 transaction, and switches traffic back to `v1` in 1 transaction.**
 
 Live Switchyard Console: **https://usegroot.vercel.app/**  
-Live Mainnet Router (`gnoweb`): **https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover**  
-Network: **Gno.land Mainnet (`gnoland-1`)** · **5 deployed packages · 12 verified mainnet transactions**
+Live Mainnet Router (`gnoweb`): **https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover2**  
+Network: **Gno.land Mainnet (`gnoland-1`)** · **5 deployed packages · 16 verified mainnet transactions**
 
 ---
 
 ## Understand Groot in 15 Seconds
 
 **The Problem:**  
-On Gno.land, realms are immutable. Every time a team fixes a bug or ships a new feature, they have to deploy a brand-new path (`/v2`, `/v3`, `/v4`). Old `gnoweb` bookmarks stay stuck on the outdated version, and users get split across multiple releases.
+On Gno.land, realms are immutable. Every time a team fixes a bug or ships a feature, they have to deploy a brand-new path (`/v2`, `/v3`, `/v4`). Old `gnoweb` bookmarks stay stuck on outdated code, and users get split across multiple releases.
 
 **The Solution:**  
 Groot brings the industrial **Blue/Green Upgrade Router & Pre-Promotion Safety Gate** pattern (standard in Kubernetes and AWS CodeDeploy) natively on-chain to Gno.land.
 
-Your app keeps **one permanent `gnoweb` page address** and an **on-chain active-version registry**. When you stage a new version (`v2`), Groot checks the state metrics and routes each version reports against your running version (`v1`) before switching traffic:
+Your app keeps **one permanent `gnoweb` page** (`Render`) and **one permanent write entrypoint** (`Exec`). When you stage `v2`, Groot captures each version's unforgeable GnoVM realm address via `cur.Previous().Address()`, reads real coin balances directly from `chain/banker`, and checks every rule before switching traffic:
 
-- **The Brake:** If `v2` reports a mismatched supply, a dropped reserve balance, a breached cap, or a missing route, `Promote()` **blocks the upgrade automatically** and writes the exact expected-vs-actual diff to the public on-chain audit ledger.
-- **The Accelerator:** When every rule passes, `Promote()` flips `v1 → v2` **atomically in 1 transaction** with zero stale bookmarks — and `Rollback()` restores `v1` in 1 transaction if you ever need to undo it.
+- **The Brake:** Even if `v2` **lies** in its self-reported `StateDigest()`, Groot reads its real `chain/banker` balance on-chain (`0 ugnot` vs `1,000 ugnot` in `v1`) and checks required routes — **blocking the upgrade automatically** and writing the exact expected-vs-actual diff to the public audit ledger.
+- **The Accelerator:** When `v2` holds the verified balance and passes every rule, `Promote()` flips `v1 → v2` **atomically in 1 transaction** on the same URL. Calls to `Exec()` route transparently to the active version, and `Rollback()` switches traffic back to `v1` in 1 transaction.
 
 ```
-Permanent gnoweb URL (never changes)
-gno.land/r/.../cutover:app/treasury
+Permanent URL & Write Entrypoint (never changes)
+gno.land/r/.../cutover2:app/treasury  |  cutover2.Exec("treasury", ...)
                │
                ▼
      ┌───────────────────┐
-     │  r/.../cutover    │   1. Shadow-checks candidate via p/.../cutover
-     │  (Blue/Green Gate)│   2. Rejects broken v2 with exact diff receipt
-     └─────────┬─────────┘   3. Flips pointer v1 -> v2 atomically in 1 tx
+     │  r/.../cutover2   │   1. Reads unforgeable chain/banker balances + shadow rules
+     │  (Blue/Green Gate)│   2. Blocks lying/broken v2 with exact diff receipt
+     └─────────┬─────────┘   3. Flips Render + Exec traffic v1 -> v2 in 1 tx
                │
        ┌───────┴────────────────────────┐
        ▼                                ▼
   [ LIVE: v2.0.0-valid ]         [ BLOCKED: v2.0.0-broken ]
-  All 5 invariants PASS          4 violations caught on-chain
-  (Rollback ready -> v1.0.0)     (Supply mismatch, balance drop, dead route)
+  1000 ugnot verified in banker  0 ugnot in banker (forged digest caught!)
+  All 7 checks PASS              EXACT_BANKER_BALANCE + /balances MISSING
 ```
 
 ### Scope & Trust Boundary (Plainly Stated)
-- **What Groot does today:** Gives your app one permanent `gnoweb` page (`Render(path)`) plus a canonical on-chain active-version pointer (`Active(app)` / `ActiveID(app)`), gated by deterministic on-chain checks before any cutover.
-- **What Groot does not do yet:** It does **not** forward user write transactions through the router or automatically migrate storage/balances between immutable realms. Users still call the active realm's write methods directly, and apps manage their own state migration.
-- **Invariant trust model:** `Verify(blue, green, rules)` checks the `StateDigest()` map and `Routes()` reported by each version itself. It is designed to catch accidental migration bugs, accounting regressions, and broken routes before release — not a maliciously forged `v2` contract (staging remains owner-gated and auditable on-chain).
+- **What Groot does today:** Routes permanent `gnoweb` pages (`Render(path)`) AND cross-realm write calls (`Exec(app, action, arg)`) to the active version, enforces unforgeable `chain/banker` coin balance invariants (`EXACT_BANKER_BALANCE`, `MIN_BANKER_BALANCE`) using GnoVM's `cur.Previous().Address()`, and logs every cutover/refusal/rollback on-chain.
+- **How `v2` gets funded:** Groot **verifies** that `v2` holds the required on-chain `chain/banker` balance before allowing cutover — it does not automatically move coins out of `v1` during `Promote` or `Rollback`. In the live demo below, `treasury2_v1` and `treasury2_v2_valid` were each funded with `1,000 ugnot` separately when wired; `Rollback` switches routing back to `v1` in 1 transaction without moving coins.
+- **Reported vs. Unforgeable checks:** `EXACT_BANKER_BALANCE` and `MIN_BANKER_BALANCE` are read directly from `chain/banker` (cannot be faked by `v2`). Custom app metrics in `StateDigest()` remain self-reported by each version to catch accidental migration bugs.
 
 ---
 
@@ -54,31 +54,27 @@ Click any link below — everything is live on **`gnoland-1` mainnet** right now
 
 1. **Interactive Switchyard Console (Live Mainnet RPC + Adena Wallet):**  
    [https://usegroot.vercel.app/#/console](https://usegroot.vercel.app/#/console)
-2. **Permanent App Page (transparently serving `treasury_v2_valid`):**  
-   [https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover:app/treasury](https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover:app/treasury)
-3. **Public Audit Ledger (Brake refusal + Accelerator cutover + 1-tx Rollback):**  
-   [https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover:audit/treasury](https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover:audit/treasury)
-4. **Live On-Chain Shadow Check — Broken `v2` (FAIL · 4 violations):**  
-   [https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover:check/treasury/v2.0.0-broken](https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover:check/treasury/v2.0.0-broken)
-5. **Live On-Chain Shadow Check — Valid `v2` (PASS · 5/5 rules):**  
-   [https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover:check/treasury/v2.0.0-valid](https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover:check/treasury/v2.0.0-valid)
+2. **Permanent App Page (transparently serving `treasury2_v2_valid` + live `1000 ugnot` banker balance + routed writes):**  
+   [https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover2:app/treasury](https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover2:app/treasury)
+3. **Public Audit Ledger (Brake refusal + Accelerator cutover + `Exec` writes + 1-tx Rollback):**  
+   [https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover2:audit/treasury](https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover2:audit/treasury)
+4. **Live On-Chain Check — Lying/Broken `v2` (BLOCKED · `EXACT_BANKER_BALANCE` + `REQUIRED_ROUTE`):**  
+   [https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover2:check/treasury/v2.0.0-broken](https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover2:check/treasury/v2.0.0-broken)
+5. **Live On-Chain Check — Valid `v2` (PASS · 7/7 checks):**  
+   [https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover2:check/treasury/v2.0.0-valid](https://gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover2:check/treasury/v2.0.0-valid)
 
 ---
 
 ## Architecture
 
-Groot is intentionally small, pure Gno, and zero-dependency so any realm can adopt it without lock-in:
-
 | Layer | Path | Role |
 | :--- | :--- | :--- |
-| **Pure Verifier** | `gno.land/p/.../cutover` | Stateless `Version` interface + deterministic `Verify(blue, green, rules)` engine (`EXACT_MATCH`, `NO_DECREASE`, `MAX_VALUE`, `REQUIRED_ROUTE`). |
-| **Blue/Green Router** | `gno.land/r/.../cutover` | Permanent `gnoweb` page router, canonical active-version registry, owner-gated `Register` / `Stage` / `Promote` / `Rollback`, event emission, and public refusal + promotion ledger. |
-| **Live Demo Realms** | `treasury_v1`, `treasury_v2_broken`, `treasury_v2_valid` | Three independent realms implementing `cutover.Version` to prove real cross-realm dispatch, invariant blocking, atomic upgrade, and 1-tx rollback on mainnet. |
-| **Switchyard Console** | `web/` ([usegroot.vercel.app](https://usegroot.vercel.app/)) | Vite + React + TypeScript console querying `https://rpc.gno.land:443` directly via ABCI (`vm/qrender`) and signing real `gnoland-1` calls via Adena Wallet (`DoContract`). |
+| **Pure Verifier** | `gno.land/p/.../cutover2` | Stateless `Version` interface + `VerifyWithCoins()` checking `EXACT_BANKER_BALANCE`, `MIN_BANKER_BALANCE`, `EXACT_MATCH`, `NO_DECREASE`, `MAX_VALUE`, and `REQUIRED_ROUTE`. |
+| **Blue/Green Router** | `gno.land/r/.../cutover2` | Permanent `gnoweb` page router (`Render`), permanent write router (`Exec`), unforgeable `chain/banker` balance reader (`banker.NewReadonlyBanker()`), owner-gated `Promote` / `Rollback`, and public audit ledger. |
+| **Live Demo Realms** | `treasury2_v1`, `treasury2_v2_broken`, `treasury2_v2_valid` | Three independent realms proving real cross-realm dispatch, unforgeable banker lie-detection, write routing across upgrades, and 1-tx rollback on mainnet. |
+| **Switchyard Console** | `web/` ([usegroot.vercel.app](https://usegroot.vercel.app/)) | Vite + React + TypeScript console querying `https://rpc.gno.land:443` directly via ABCI (`vm/qrender`) and signing real `gnoland-1` calls (`Promote`, `Exec`, `Rollback`) via Adena Wallet. |
 
-### Adopt Groot in Any Gno Realm (4 Methods)
-
-Any Gno realm can plug into Groot by implementing the `cutover.Version` interface and calling `Register` / `Stage`:
+### Adopt Groot in Any Gno Realm (5 Methods)
 
 ```go
 type Version interface {
@@ -86,57 +82,50 @@ type Version interface {
     Render(path string) string
     StateDigest() map[string]int64
     Routes() []string
+    Exec(cur realm, caller address, action string, arg string) string
 }
 ```
 
-Once registered, you define your safety rules once (`EXACT_MATCH` on `total_supply`, `NO_DECREASE` on `reserve_balance`, `REQUIRED_ROUTE` on `stats`, etc.) and every future release is checked on-chain before it can replace the live page.
-
 ---
 
-## Verified Mainnet Receipts (`gnoland-1`)
+## Verified Mainnet Receipts (`gnoland-1` · 16 Transactions)
 
-All 5 packages are deployed, GPAS-approved, wired across realms, and exercised live on `gnoland-1`:
-
-### 1. Deployed Packages & Realms
+### 1. Deployed Packages & Realms (5 TXs)
 | Package / Realm | Block | Mainnet TX Hash |
 | :--- | :---: | :--- |
-| `gno.land/p/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover` | `#2,332,645` | `1oOhzgzz0TGZu2dhd3BlCI+duAPNgLaOOdsekj5neEY=` |
-| `gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover` | `#2,332,648` | `/2TPd3B3xPB+Zj5FEku6LA1qd2JHgAcfUEFdteojSU0=` |
-| `gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/treasury_v1` | `#2,332,651` | `aCksKDX+KW9/9blharBkqVS1ln7Dr9PrpUkip8453jw=` |
-| `gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/treasury_v2_broken` | `#2,332,654` | `wqD4pALnpoDRC36bGyERnqi8aIpgw9KHlPp5gy+rK+s=` |
-| `gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/treasury_v2_valid` | `#2,332,657` | `ZrJMIduKA3caE3WoHJn6Ba4+DdQcGKJ0V67SQ1wzi5w=` |
+| `gno.land/p/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover2` | `#2,336,394` | `3TSCkFo7OWML8beRywkOO02oApuF0c9CW5XkyDbv7tM=` |
+| `gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover2` | `#2,336,397` | `z0RbqTffhfGmvkoIOW6rFtVFau9dGHdZ8nIQwCJdDbY=` |
+| `gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/treasury2_v1` | `#2,336,399` | `9CdPTSWYK7aHzzmJWUzfntg301g8XNdzx/8g3dvw0qo=` |
+| `gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/treasury2_v2_broken` | `#2,336,401` | `8LEWO1wlUA2b00zJvsIQYK4Ao3fF7d1pua5vBh7Vjt8=` |
+| `gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/treasury2_v2_valid` | `#2,336,403` | `ENuvfUhI4rWGBzeaRQssXux69wJF7ozVZ4IiSh4VbQk=` |
 
-### 2. Cross-Realm Wiring & Live Brake / Accelerator / Rollback Proof
+### 2. Cross-Realm Wiring, Banker Funding, Exec Writes, Brake, Accelerator & Rollback (11 TXs)
 | Action | Result / Event | Block | Mainnet TX Hash |
 | :--- | :--- | :---: | :--- |
-| `treasury_v1.Wire()` | `CutoverRegistered` (`v1.0.0` live) | `#2,335,432` | `R+aBjCd0Oshw4be7JtD7NTt5RhABROUIw2pwol1dzY8=` |
-| `treasury_v2_broken.Wire()` | `CutoverStaged` (`v2.0.0-broken`) | `#2,335,436` | `en144cnJ7YM6NFn59afhWNqjJRRoEWQ/IV9A0Zyl4Yg=` |
-| `treasury_v2_valid.Wire()` | `CutoverStaged` (`v2.0.0-valid`) | `#2,335,441` | `zmlissYWioQxH2RUFlAmqIStSYXdxbEstHQq/mtPEEg=` |
-| **Brake:** `Promote("treasury", "v2.0.0-broken")` | `CutoverRejected` (`4` invariant violations blocked) | `#2,335,456` | `3vQRvPmy+bpb67FpCc44g+R8IsdC09by2OWG+cyaVtk=` |
-| **Accelerator:** `Promote("treasury", "v2.0.0-valid")` | `CutoverPromoted` (`v1.0.0 -> v2.0.0-valid` in 1 tx) | `#2,335,459` | `vF2YPczTPpVhzc1XR/+VcQzgHq19dDYbMuLVsQrUYSU=` |
-| **1-Tx Rollback:** `Rollback("treasury")` | `CutoverRolledBack` (`v2.0.0-valid -> v1.0.0`) | `#2,335,462` | `WXrA3HE6VJnBSxxIfHpUk9F578w3fFJV+T0QiUsJza0=` |
-| **Re-Promote:** `Promote("treasury", "v2.0.0-valid")` | `CutoverPromoted` (`v1.0.0 -> v2.0.0-valid`) | `#2,335,465` | `TEL2A1FmFI6rCUtct5d2nv2FOteisiAC5EeUWcHIjsI=` |
+| `treasury2_v1.Wire()` | `CutoverRegistered` (`v1.0.0`, addr `g1tavd...9v8e`) | `#2,341,532` | `rbUxpPp338lsEGl1+HoYmoqqCvc/oEIRoeLGBLkkbLM=` |
+| Fund `treasury2_v1` (`1000ugnot`) | `1000ugnot` sent to `v1` realm address | `#2,341,533` | `PLOAS4JnM+6ri1kR8OidMpG+9XgaVLe4aGhYXgABoKo=` |
+| `treasury2_v2_broken.Wire()` | `CutoverStaged` (`v2.0.0-broken`, `0ugnot` lying digest) | `#2,341,535` | `9vL4kLHBR81j71dJ+jnoLNwCQAMb4QgAWpXGu8Y57fY=` |
+| `treasury2_v2_valid.Wire()` | `CutoverStaged` (`v2.0.0-valid`, addr `g1vykn...ejqm`) | `#2,341,537` | `PYWSTg5DaBs000XT8v+cj1tKeG9APfJM6ewUrfC8JdQ=` |
+| Fund `treasury2_v2_valid` (`1000ugnot`) | `1000ugnot` sent to `v2` realm address | `#2,341,538` | `onMF1iCOWsUoJFkbZ/LcK8r2rB0PxYZC6sDwKnWCviU=` |
+| **Write on Blue:** `Exec("treasury", "note", ...)` | `CutoverExecuted` (`v1.0.0 recorded note #1`) | `#2,341,539` | `TibzQYBtvp1OrAUKqQ5X7okK4/5Jhx3ZojaFC6j880E=` |
+| **Brake:** `Promote("treasury", "v2.0.0-broken")` | `CutoverRejected` (`EXACT_BANKER_BALANCE` `1000` vs `0` + `/balances` missing) | `#2,341,541` | `RoGXAVVFyscg9EsYl1B7oZttgVzNTOeZjlYxyCdEoQs=` |
+| **Accelerator:** `Promote("treasury", "v2.0.0-valid")` | `CutoverPromoted` (`v1.0.0 -> v2.0.0-valid`, 7/7 checks PASS) | `#2,341,543` | `l6UTPhWagvle3aYjJ3j+aZfT9RGXlCQ/D2Rv25zANGQ=` |
+| **Write on Green:** `Exec("treasury", "note", ...)` | `CutoverExecuted` (`v2.0.0-valid recorded note #1`) | `#2,341,545` | `0DbT529UAKNrhCbJFu1k0q7/dLND4dpukO/NuXxwx7U=` |
+| **1-Tx Rollback:** `Rollback("treasury")` | `CutoverRolledBack` (`v2.0.0-valid -> v1.0.0`) | `#2,341,547` | `nCeNPDXlF7MqQwXX9PKTWwMsPb6JXYw5DUrbBSYLz7o=` |
+| **Re-Promote:** `Promote("treasury", "v2.0.0-valid")` | `CutoverPromoted` (`v1.0.0 -> v2.0.0-valid`) | `#2,341,548` | `RHhCNKbvqc2Rgtcxi7RJdQrwHVj2Jp/rhRro8aNtUeM=` |
+
+*(Prior v1 baseline `gno.land/r/g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68/cutover` also remains live on `gnoland-1` with 12 verified TXs.)*
 
 ---
 
 ## Run & Verify Locally
 
-### 1. Gno Contracts & Cross-Realm Adversarial Tests
 ```bash
+# 1. Run Gno unit tests, adversarial guards, and 4-realm cross-realm filetests (v1 + v2)
 gno test -v ./...
-```
-Runs unit tests for `p/cutover`, adversarial owner/guard tests for `r/cutover`, and full 4-realm cross-realm filetests (`cross_realm_filetest.gno`).
 
-### 2. Switchyard Frontend (`web/`)
-```bash
-cd web
-npm install
-npm run dev
-```
-
-### 3. Deploy to Mainnet (`gnoland-1`)
-```powershell
-.\scripts\deploy-mainnet.ps1
+# 2. Run the Switchyard Console locally
+cd web && npm install && npm run dev
 ```
 
 ---
@@ -144,13 +133,12 @@ npm run dev
 ## Implemented vs. Future
 
 - **Implemented & Live on `gnoland-1`:**
-  - Pure stateless invariant engine (`p/.../cutover`) with 4 deterministic rule types (`EXACT_MATCH`, `NO_DECREASE`, `MAX_VALUE`, `REQUIRED_ROUTE`).
-  - Stateful Blue/Green page router, active-version registry, and public audit ledger (`r/.../cutover`) with owner-only guards, atomic `Promote`, 1-tx `Rollback`, and chain events (`CutoverRegistered`, `CutoverStaged`, `CutoverRejected`, `CutoverPromoted`, `CutoverRolledBack`).
-  - Three live cross-realm demo contracts (`treasury_v1`, `treasury_v2_broken`, `treasury_v2_valid`) proving both the Brake and the Accelerator on mainnet.
+  - Pure stateless verifier (`p/.../cutover2`) with 6 deterministic rule types including unforgeable `EXACT_BANKER_BALANCE` and `MIN_BANKER_BALANCE`.
+  - Stateful Blue/Green page + write router (`r/.../cutover2`) with `Exec()` cross-realm forwarding, `banker.NewReadonlyBanker()` inspection, live `check/<app>/<ver>` preview route, owner-only guards, atomic `Promote`, 1-tx `Rollback`, and public audit ledger.
+  - Three live cross-realm demo realms (`treasury2_v1`, `treasury2_v2_broken`, `treasury2_v2_valid`) exercised across 16 verified mainnet transactions.
   - Real `gnoland-1` RPC + Adena Wallet Switchyard Console deployed at [https://usegroot.vercel.app/](https://usegroot.vercel.app/).
-  - Staff-engineer & UI gap audit ledger ([docs/senior-gap-audit.md](docs/senior-gap-audit.md)) with all 5 fix-first findings closed.
+  - Staff-engineer & UI gap audit ledger ([docs/senior-gap-audit.md](docs/senior-gap-audit.md)).
 - **Future (Post-Hackathon Builder Retention Roadmap):**
-  - Optional write-call forwarding and state-migration helper hooks across immutable versions.
-  - External verifier plugins so invariants can be cross-checked independently of `v2`'s self-reported `StateDigest()`.
+  - Optional atomic balance/state migration helper hooks between versions.
   - `avl.Tree` pagination for apps with >64 historical cutover events.
   - Multisig / DAO governance hook (`ProposePromote` + timelock) and weighted canary rollouts.

@@ -1,5 +1,5 @@
 export const MAINNET_ADDR = "g1ek9unush6swa0xf5yt5ksecg9hl4x68n5qlr68";
-export const MAINNET_ROUTER_PATH = `gno.land/r/${MAINNET_ADDR}/cutover`;
+export const MAINNET_ROUTER_PATH = `gno.land/r/${MAINNET_ADDR}/cutover2`;
 export const MAINNET_GNOWEB_URL = `https://${MAINNET_ROUTER_PATH}`;
 export const GITHUB_URL = "https://github.com/GreatSage-dev/groot";
 
@@ -10,11 +10,11 @@ export interface MainnetDeployment {
 }
 
 export const MAINNET_DEPLOYMENTS: MainnetDeployment[] = [
-  { pkg: `p/.../cutover`, block: "#2,332,645", txHash: "1oOhzgzz0TGZu2dhd3BlCI+duAPNgLaOOdsekj5neEY=" },
-  { pkg: `r/.../cutover`, block: "#2,332,648", txHash: "/2TPd3B3xPB+Zj5FEku6LA1qd2JHgAcfUEFdteojSU0=" },
-  { pkg: `r/.../treasury_v1`, block: "#2,332,651", txHash: "aCksKDX+KW9/9blharBkqVS1ln7Dr9PrpUkip8453jw=" },
-  { pkg: `r/.../treasury_v2_broken`, block: "#2,332,654", txHash: "wqD4pALnpoDRC36bGyERnqi8aIpgw9KHlPp5gy+rK+s=" },
-  { pkg: `r/.../treasury_v2_valid`, block: "#2,332,657", txHash: "ZrJMIduKA3caE3WoHJn6Ba4+DdQcGKJ0V67SQ1wzi5w=" },
+  { pkg: `p/.../cutover2`, block: "#2,336,394", txHash: "3TSCkFo7OWML8beRywkOO02oApuF0c9CW5XkyDbv7tM=" },
+  { pkg: `r/.../cutover2`, block: "#2,336,397", txHash: "z0RbqTffhfGmvkoIOW6rFtVFau9dGHdZ8nIQwCJdDbY=" },
+  { pkg: `r/.../treasury2_v1`, block: "#2,336,399", txHash: "9CdPTSWYK7aHzzmJWUzfntg301g8XNdzx/8g3dvw0qo=" },
+  { pkg: `r/.../treasury2_v2_broken`, block: "#2,336,401", txHash: "8LEWO1wlUA2b00zJvsIQYK4Ao3fF7d1pua5vBh7Vjt8=" },
+  { pkg: `r/.../treasury2_v2_valid`, block: "#2,336,403", txHash: "ENuvfUhI4rWGBzeaRQssXux69wJF7ozVZ4IiSh4VbQk=" },
 ];
 
 export interface ViolationRow {
@@ -26,17 +26,17 @@ export interface ViolationRow {
 }
 
 export const BROKEN_V2_DIFF: ViolationRow[] = [
-  { key: "total_supply", rule: "EXACT_MATCH", expected: "10000", actual: "9500", status: "BLOCKED" },
-  { key: "member_count", rule: "NO_DECREASE", expected: ">=42", actual: "40", status: "BLOCKED" },
-  { key: "fee_bps", rule: "MAX_VALUE", expected: "<=100", actual: "250", status: "BLOCKED" },
+  { key: "ugnot", rule: "EXACT_BANKER_BALANCE", expected: "1000 ugnot", actual: "0 ugnot", status: "BLOCKED" },
   { key: "balances", rule: "REQUIRED_ROUTE", expected: "present", actual: "MISSING", status: "BLOCKED" },
+  { key: "total_supply", rule: "EXACT_MATCH", expected: "10000", actual: "10000 (forged)", status: "PASS" },
+  { key: "fee_bps", rule: "MAX_VALUE", expected: "<=100", actual: "25", status: "PASS" },
 ];
 
 export const VALID_V2_DIFF: ViolationRow[] = [
-  { key: "total_supply", rule: "EXACT_MATCH", expected: "10000", actual: "10000", status: "PASS" },
-  { key: "member_count", rule: "NO_DECREASE", expected: ">=42", actual: "45", status: "PASS" },
-  { key: "fee_bps", rule: "MAX_VALUE", expected: "<=100", actual: "20", status: "PASS" },
+  { key: "ugnot", rule: "EXACT_BANKER_BALANCE", expected: "1000 ugnot", actual: "1000 ugnot", status: "PASS" },
   { key: "balances", rule: "REQUIRED_ROUTE", expected: "present", actual: "present", status: "PASS" },
+  { key: "total_supply", rule: "EXACT_MATCH", expected: "10000", actual: "10000", status: "PASS" },
+  { key: "fee_bps", rule: "MAX_VALUE", expected: "<=100", actual: "20", status: "PASS" },
 ];
 
 export interface LiveMainnetState {
